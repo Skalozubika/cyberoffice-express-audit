@@ -477,22 +477,28 @@ function renderFollowup(result,request){
     "<label><input name='reply' type='radio' value='phone'> Телефон</label></div>"+
     "<p class='small muted' data-reply-note></p>"+
     (isSamsung?"<p class='contact-field'><label>Модель Samsung Galaxy <input name='model' required maxlength='80' placeholder='Например, Galaxy A55'></label></p>":"")+
-    "<div class='contact-field' data-email-field hidden><label>Ваш email <input name='address' type='email' autocomplete='email' maxlength='254'></label></div></fieldset>"+
+    "<div class='contact-field' data-email-field hidden><label>Ваш email <input name='address' type='email' autocomplete='email' maxlength='254'></label></div>"+
+    "<div class='contact-field' data-phone-field hidden><label>Ваш номер телефона <input name='phone' type='tel' autocomplete='tel' maxlength='30' pattern='[+]?[0-9](?:[ ]?[0-9]){6,14}' placeholder='+7 900 123 45 67'></label></div></fieldset>"+
     "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос.</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
     "<button class='btn' type='submit'>"+(isPassport?"Отправить запрос":isSamsung?"Отправить запрос на инструкцию":"Отправить рекомендации")+"</button>";
   var field=form.querySelector("[data-email-field]");
   var input=form.elements.address;
+  var phoneField=form.querySelector("[data-phone-field]");
+  var phone=form.elements.phone;
   var note=form.querySelector("[data-reply-note]");
   var notes={
     telegram:"Откроется чат Cyber Office с готовым запросом. Отправьте его в Telegram, и команда ответит в этом чате.",
     email:"Откроется готовое письмо команде Cyber Office. Отправьте его из почтовой программы. Команда ответит на указанный Вами адрес.",
-    phone:"Откроется чат Cyber Office с запросом на звонок. Добавьте свой номер в сообщение и отправьте его. Специалист позвонит Вам."
+    phone:"Откроется чат Cyber Office с запросом на звонок. Ваш номер будет в готовом сообщении. Нажмите «Отправить» в Telegram. Специалист позвонит Вам."
   };
   function changeChannel(){
     var channel=form.elements.reply.value, isEmail=channel==="email";
     field.hidden=!isEmail;
     input.disabled=!isEmail;
     input.required=isEmail;
+    phoneField.hidden=channel!=="phone";
+    phone.disabled=phoneField.hidden;
+    phone.required=!phone.disabled;
     note.textContent=notes[channel];
     if(!isPassport && !isSamsung) form.querySelector("button").textContent=channel==="phone"?"Заказать звонок":"Отправить рекомендации";
   }
@@ -500,7 +506,7 @@ function renderFollowup(result,request){
     var channel=form.elements.reply.value;
     var type=isPassport?"Запрос «Цифровой паспорт безопасности»":isSamsung?"Запрос полной инструкции Samsung":channel==="phone"?"Запрос рекомендаций и звонка":"Запрос рекомендаций";
     var lines=state.auditId?requestMessage(type):["Здравствуйте! Обращение в Cyber Office.","Тип: "+type];
-    lines.push(channel==="phone"?"Прошу позвонить мне. Мой номер: [добавьте номер телефона].":channel==="email"?"Прошу ответить по email: "+input.value.trim()+".":"Прошу ответить в этот чат Telegram.");
+    lines.push(channel==="phone"?"Прошу позвонить мне. Мой номер: "+phone.value.trim()+".":channel==="email"?"Прошу ответить по email: "+input.value.trim()+".":"Прошу ответить в этот чат Telegram.");
     lines.push("Согласен(на) на обработку выбранного контакта для ответа на мой запрос.");
     if(isPassport) lines.push("Приоритет: запрос на персональную диагностику.");
     if(isSamsung){
@@ -510,7 +516,7 @@ function renderFollowup(result,request){
       lines.push("Прошу прислать все шаги инструкции для моей модели.");
     }
     if(result && !isPassport && result.plan.length) lines.push("Мой план: "+result.plan.map(function(key){return STEPS[key].title;}).join("; "));
-    if(!isSamsung && !isPassport) preferredReply={channel:channel,address:channel==="email"?input.value.trim():""};
+    if(!isSamsung && !isPassport) preferredReply={channel:channel,address:channel==="email"?input.value.trim():channel==="phone"?phone.value.trim():""};
     if(channel==="email"){
       var operatorEmail="9940404@mail.ru";
       location.href="mailto:"+operatorEmail+"?subject="+encodeURIComponent((isPassport?"Приоритет · ":"")+type)+"&body="+encodeURIComponent(lines.join("\r\n"));
@@ -532,18 +538,20 @@ function renderFollowup(result,request){
   if(isPassport){
     request.submit=function(){
       var selectedChannel=recommendationForm.elements.reply.value;
-      var selectedAddress=recommendationForm.elements.address.value.trim();
+      var selectedAddress=selectedChannel==="phone"?recommendationForm.elements.phone.value.trim():selectedChannel==="email"?recommendationForm.elements.address.value.trim():"";
       if(preferredReply && preferredReply.channel===selectedChannel &&
-          (selectedChannel!=="email" || preferredReply.address===selectedAddress)){
+          preferredReply.address===selectedAddress){
         form.elements.reply.value=preferredReply.channel;
-        input.value=preferredReply.address;
+        if(selectedChannel==="phone") phone.value=selectedAddress;
+        else input.value=selectedAddress;
         form.elements.permission.checked=true;
         changeChannel();
         form.requestSubmit();
       } else {
         section.hidden=false;
         form.elements.reply.value=selectedChannel;
-        input.value=selectedAddress;
+        if(selectedChannel==="phone") phone.value=selectedAddress;
+        else input.value=selectedAddress;
         changeChannel();
         form.querySelector("input[name='reply']:checked").focus();
       }
