@@ -479,7 +479,7 @@ function renderFollowup(result,request){
     (isSamsung?"<p class='contact-field'><label>Модель Samsung Galaxy <input name='model' required maxlength='80' placeholder='Например, Galaxy A55'></label></p>":"")+
     "<div class='contact-field' data-email-field hidden><label>Ваш email <input name='address' type='email' autocomplete='email' maxlength='254'></label></div>"+
     "<div class='contact-field' data-phone-field hidden><label>Ваш номер телефона <input name='phone' type='tel' autocomplete='tel' maxlength='30' pattern='[+]?[0-9](?:[ ]?[0-9]){6,14}' placeholder='+7 900 123 45 67'></label></div></fieldset>"+
-    "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос.</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
+    "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос"+(!isPassport && !isSamsung?" о рекомендациях или персональной диагностике":"")+".</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
     "<button class='btn' type='submit'>"+(isPassport?"Отправить запрос":isSamsung?"Отправить запрос на инструкцию":"Отправить рекомендации")+"</button>";
   var field=form.querySelector("[data-email-field]");
   var input=form.elements.address;
@@ -538,21 +538,21 @@ function renderFollowup(result,request){
   if(isPassport){
     request.submit=function(){
       var selectedChannel=recommendationForm.elements.reply.value;
-      var selectedAddress=selectedChannel==="phone"?recommendationForm.elements.phone.value.trim():selectedChannel==="email"?recommendationForm.elements.address.value.trim():"";
-      if(preferredReply && preferredReply.channel===selectedChannel &&
-          preferredReply.address===selectedAddress){
-        form.elements.reply.value=preferredReply.channel;
-        if(selectedChannel==="phone") phone.value=selectedAddress;
-        else input.value=selectedAddress;
+      var contactField=selectedChannel==="phone"?recommendationForm.elements.phone:
+        selectedChannel==="email"?recommendationForm.elements.address:null;
+      var selectedAddress=contactField?contactField.value.trim():"";
+      var hasConsent=recommendationForm.elements.permission.checked ||
+        (preferredReply && preferredReply.channel===selectedChannel && preferredReply.address===selectedAddress);
+      form.elements.reply.value=selectedChannel;
+      if(selectedChannel==="phone") phone.value=selectedAddress;
+      else input.value=selectedAddress;
+      changeChannel();
+      if(hasConsent && (!contactField || contactField.validity.valid)){
         form.elements.permission.checked=true;
-        changeChannel();
         form.requestSubmit();
       } else {
         section.hidden=false;
-        form.elements.reply.value=selectedChannel;
-        if(selectedChannel==="phone") phone.value=selectedAddress;
-        else input.value=selectedAddress;
-        changeChannel();
+        form.elements.permission.checked=false;
         form.querySelector("input[name='reply']:checked").focus();
       }
     };
