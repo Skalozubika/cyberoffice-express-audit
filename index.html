@@ -456,13 +456,12 @@ function createAuditId(){
   crypto.getRandomValues(bytes);
   return "CO-"+Array.from(bytes,function(byte){return byte.toString(16).padStart(2,"0");}).join("").toUpperCase();
 }
-function requestMessage(type,step){
-  var lines=["Здравствуйте! Обращение в Cyber Office.","Тип: "+type,"Аудит: "+state.auditId];
-  if(step) lines.push("Рекомендация: "+step+" · "+STEPS[step].title);
-  return lines;
+function requestMessage(type){
+  return ["Здравствуйте! Обращение в Cyber Office.","Тип: "+type,"Аудит: "+state.auditId];
 }
-function telegramLink(type,step){
-  return HELP_URL+"?text="+encodeURIComponent(requestMessage(type,step).join("\n"));
+function specialistHelpLink(step){
+  var message="Запрос помощи за донат — "+STEPS[step].title+"\nАудит: "+state.auditId;
+  return HELP_URL+"?text="+encodeURIComponent(message);
 }
 function renderFollowup(result,request){
   request=request||{};
@@ -646,7 +645,7 @@ function renderResult(){
         });
         acts.appendChild(bS);
       }
-      acts.appendChild(el("a",{class:"btn ghost",href:telegramLink("Помощь по рекомендации за донат",k),target:"_blank",rel:"noopener noreferrer"},"Помощь специалиста за донат"));
+      acts.appendChild(el("a",{class:"btn ghost",href:specialistHelpLink(k),target:"_blank",rel:"noopener noreferrer"},"Помощь специалиста за донат"));
       box.appendChild(acts);
       if(!guides.length){
         var ins=el("div",{class:"instr",id:localId});
