@@ -665,6 +665,7 @@ function renderResult(){
         });
         acts.appendChild(bS);
       }
+      if(k==="wifi") acts.appendChild(el("a",{class:"btn ghost",href:"wifi/"},"Опросник по Wi-Fi"));
       box.appendChild(acts);
       if(!guides.length){
         var ins=el("div",{class:"instr",id:localId});

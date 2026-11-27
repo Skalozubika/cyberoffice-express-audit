@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Опросник по домашнему Wi-Fi · Cyber Office</title>
+  <link rel="stylesheet" href="../assets/settings.css">
+  <style>
+    .hero p{margin-bottom:12px}
+    .question{min-inline-size:0;margin:0 0 16px}
+    .question legend{font-weight:700;padding-inline:5px}
+    .options{display:grid;gap:4px;margin-block:6px 12px}
+    .options label{display:flex;align-items:center;gap:10px;min-height:44px}
+    .options input{flex:none;margin:0;inline-size:18px;block-size:18px;accent-color:#276f69}
+    .question p{margin:8px 0}
+    .question label:has(+ input),.question label:has(+ textarea){display:block;margin-top:10px}
+    input[type=text],textarea{display:block;width:100%;min-width:0;margin-top:6px}
+    textarea{font:inherit;padding:11px;border:1px solid #aab4b1;border-radius:9px;resize:vertical;background:Canvas;color:CanvasText}
+    #copy-status{min-height:1.5em}
+  </style>
+</head>
+<body>
+<main>
+  <header><a href="../">← К экспресс-аудиту</a></header>
+  <section class="hero">
+    <h1>Домашний Wi-Fi</h1>
+    <p>Ответьте на вопросы перед встречей со специалистом. Если чего-то не знаете, пропустите вопрос. Входить в настройки роутера не нужно.</p>
+    <p class="muted">После заполнения скопируйте ответы и отправьте их специалисту в вашем чате. Пароли, коды, QR-коды и фото наклейки роутера присылать не нужно.</p>
+  </section>
+  <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
+  <form id="wifi-form">
+    <fieldset class="card question">
+      <legend>1. Какой у Вас роутер?</legend>
+      <label for="model">Модель, если знаете</label>
+      <input id="model" name="model" type="text" maxlength="100">
+      <p class="fine">Если модель неизвестна, можно отдельно прислать специалисту фото роутера спереди.</p>
+      <div class="options" role="group" aria-label="Откуда роутер">
+        <label><input type="radio" name="source" value="Установил провайдер"> Установил провайдер</label>
+        <label><input type="radio" name="source" value="Купили сами"> Купили сами</label>
+        <label><input type="radio" name="source" value="Не знаю"> Не знаю</label>
+      </div>
+      <label for="provider">Название провайдера, если он выдал роутер</label>
+      <input id="provider" name="provider" type="text" maxlength="100">
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>2. Есть ли дополнительные точки Wi-Fi?</legend>
+      <div class="options">
+        <label><input type="radio" name="points" value="Один роутер"> Один роутер</label>
+        <label><input type="radio" name="points" value="Есть ещё роутер или усилитель"> Есть ещё роутер или усилитель</label>
+        <label><input type="radio" name="points" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>3. Кто пользуется Wi-Fi?</legend>
+      <div class="options" role="group" aria-label="Пользователи Wi-Fi">
+        <label><input type="checkbox" name="people" value="Семья"> Семья</label>
+        <label><input type="checkbox" name="people" value="Гости"> Гости</label>
+        <label><input type="checkbox" name="people" value="Помощники или другие люди"> Помощники или другие люди</label>
+      </div>
+      <p id="guest-label">Если кто-то подключается кроме семьи, у них отдельная сеть?</p>
+      <div class="options" role="group" aria-labelledby="guest-label">
+        <label><input type="radio" name="guest" value="Да"> Да</label>
+        <label><input type="radio" name="guest" value="Нет, все в одной сети"> Нет, все в одной сети</label>
+        <label><input type="radio" name="guest" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>4. Какие устройства подключены?</legend>
+      <div class="options">
+        <label><input type="checkbox" name="devices" value="Телефоны и компьютеры"> Телефоны и компьютеры</label>
+        <label><input type="checkbox" name="devices" value="Рабочая техника"> Рабочая техника</label>
+        <label><input type="checkbox" name="devices" value="Телевизоры или приставки"> Телевизоры или приставки</label>
+        <label><input type="checkbox" name="devices" value="Камеры или видеодомофон"> Камеры или видеодомофон</label>
+        <label><input type="checkbox" name="devices" value="Умный дом"> Умный дом</label>
+      </div>
+      <label for="other-devices">Другие устройства</label>
+      <input id="other-devices" name="otherDevices" type="text" maxlength="160">
+      <label for="remote">К каким устройствам нужен доступ вне дома?</label>
+      <input id="remote" name="remote" type="text" maxlength="160" placeholder="Например, к камере">
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>5. Что важно сохранить при настройке?</legend>
+      <label for="important">Например, рабочую связь или управление умным домом</label>
+      <textarea id="important" name="important" rows="2" maxlength="400"></textarea>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>6. Меняли ли Вы пароль от Wi-Fi после установки?</legend>
+      <div class="options">
+        <label><input type="radio" name="passwordChanged" value="Да"> Да</label>
+        <label><input type="radio" name="passwordChanged" value="Нет"> Нет</label>
+        <label><input type="radio" name="passwordChanged" value="Не знаю"> Не знаю</label>
+        <label><input type="radio" name="passwordChanged" value="Для подключения пароль не требуется"> Для подключения пароль не требуется</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>7. Кто меняет настройки роутера?</legend>
+      <div class="options" role="group" aria-label="Кто меняет настройки">
+        <label><input type="radio" name="admin" value="Я или кто-то из близких"> Я или кто-то из близких</label>
+        <label><input type="radio" name="admin" value="Провайдер"> Провайдер</label>
+        <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
+        <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
+      </div>
+      <p id="access-label">Знаете ли Вы, как открыть настройки, если понадобится?</p>
+      <div class="options" role="group" aria-labelledby="access-label">
+        <label><input type="radio" name="access" value="Да"> Да</label>
+        <label><input type="radio" name="access" value="Нет"> Нет</label>
+        <label><input type="radio" name="access" value="Не пробовали"> Не пробовали</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>8. Почему хотите проверить сеть?</legend>
+      <div class="options">
+        <label><input type="checkbox" name="reason" value="Хочу проверить заранее"> Хочу проверить заранее</label>
+        <label><input type="checkbox" name="reason" value="Бывают перебои"> Бывают перебои</label>
+        <label><input type="checkbox" name="reason" value="Заметили незнакомое устройство"> Заметили незнакомое устройство</label>
+      </div>
+      <label for="details">Если есть проблема, когда и где она возникает?</label>
+      <textarea id="details" name="details" rows="2" maxlength="400"></textarea>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>9. Когда удобнее проверить сеть?</legend>
+      <label for="window">Если потребуется перезапуск, когда допустим короткий перерыв в Wi-Fi?</label>
+      <input id="window" name="timeWindow" type="text" maxlength="160">
+    </fieldset>
+
+    <button type="button" id="copy-answers" hidden>Скопировать ответы</button>
+    <p id="copy-status" role="status" class="muted"></p>
+    <div id="copy-fallback" hidden>
+      <label for="answer-summary">Готовые ответы</label>
+      <textarea id="answer-summary" rows="8" readonly></textarea>
+    </div>
+  </form>
+</main>
+<script>
+  const form = document.getElementById("wifi-form");
+  const copyButton = document.getElementById("copy-answers");
+  const status = document.getElementById("copy-status");
+  const fallback = document.getElementById("copy-fallback");
+  const summary = document.getElementById("answer-summary");
+
+  form.addEventListener("submit", event => event.preventDefault());
+  copyButton.hidden = false;
+  form.addEventListener("input", () => {
+    status.textContent = "";
+    fallback.hidden = true;
+  });
+
+  copyButton.addEventListener("click", async () => {
+    const answers = new FormData(form);
+    const value = name => answers.getAll(name)
+      .map(answer => answer.trim().replace(/\s+/g, " "))
+      .filter(Boolean)
+      .join(", ");
+    const detail = (label, name) => value(name) ? label + ": " + value(name) : "";
+    const combine = (...parts) => parts.filter(Boolean).join("; ");
+    const rows = [
+      ["Роутер", combine(value("model"), value("source"), detail("Провайдер", "provider"))],
+      ["Дополнительные точки Wi-Fi", value("points")],
+      ["Кто пользуется Wi-Fi", combine(value("people"), detail("Отдельная сеть", "guest"))],
+      ["Подключённые устройства", combine(value("devices"), detail("Другие", "otherDevices"), detail("Доступ вне дома", "remote"))],
+      ["Что важно сохранить", value("important")],
+      ["Меняли пароль Wi-Fi", value("passwordChanged")],
+      ["Кто меняет настройки", combine(value("admin"), detail("Знаю, как открыть настройки", "access"))],
+      ["Причина проверки", combine(value("reason"), value("details"))],
+      ["Удобное время проверки", value("timeWindow")]
+    ];
+    const lines = rows.map(([label, answer], index) =>
+      answer ? (index + 1) + ". " + label + " — " + answer : ""
+    ).filter(Boolean);
+
+    if (!lines.length) {
+      status.textContent = "Ответьте хотя бы на один вопрос.";
+      return;
+    }
+
+    const text = ["Опросник по домашнему Wi-Fi · Cyber Office", ...lines].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      fallback.hidden = true;
+      status.textContent = "Ответы скопированы. Вставьте их в чат со специалистом.";
+    } catch {
+      summary.value = text;
+      fallback.hidden = false;
+      summary.focus();
+      summary.select();
+      status.textContent = "Скопируйте готовый текст из поля ниже.";
+    }
+  });
+</script>
+</body>
+</html>
