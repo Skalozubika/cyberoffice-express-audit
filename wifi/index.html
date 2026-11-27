@@ -6,7 +6,7 @@
   <title>Опросник по домашнему Wi-Fi · Cyber Office</title>
   <link rel="stylesheet" href="../assets/settings.css">
   <style>
-    .hero p{margin-bottom:12px}
+    .hero p{margin:0 auto 12px;text-align:center}
     .question{min-inline-size:0;margin:0 0 16px}
     .question legend{font-weight:700;padding-inline:5px}
     .options{display:grid;gap:4px;margin-block:6px 12px}
@@ -25,7 +25,7 @@
   <section class="hero">
     <h1>Домашний Wi-Fi</h1>
     <p>Ответьте на вопросы перед встречей со специалистом. Если чего-то не знаете, пропустите вопрос. Входить в настройки роутера не нужно.</p>
-    <p class="muted">После заполнения скопируйте ответы и отправьте их специалисту в вашем чате. Пароли, коды, QR-коды и фото наклейки роутера присылать не нужно.</p>
+    <p class="muted">После заполнения скопируйте ответы и отправьте их специалисту в вашем чате. Пароли, коды и QR-коды присылать не нужно.</p>
   </section>
   <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
   <form id="wifi-form">
@@ -33,7 +33,7 @@
       <legend>1. Какой у Вас роутер?</legend>
       <label for="model">Модель, если знаете</label>
       <input id="model" name="model" type="text" maxlength="100">
-      <p class="fine">Если модель неизвестна, можно отдельно прислать специалисту фото роутера спереди.</p>
+      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера. Оставьте на фото только строку «Model» или «Модель», остальные данные закройте или обрежьте.</p>
       <div class="options" role="group" aria-label="Откуда роутер">
         <label><input type="radio" name="source" value="Установил провайдер"> Установил провайдер</label>
         <label><input type="radio" name="source" value="Купили сами"> Купили сами</label>
