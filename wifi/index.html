@@ -6,7 +6,10 @@
   <title>Опросник по домашнему Wi-Fi · Cyber Office</title>
   <link rel="stylesheet" href="../assets/settings.css">
   <style>
-    .hero p{margin:0 auto 12px;text-align:center}
+    .hero{text-align:center;padding:clamp(24px,6vw,48px) 0 24px}
+    .hero p{max-width:40ch;margin:12px auto 0;text-wrap:pretty}
+    .hero .fine{margin-top:8px}
+    .copy-help{margin:0 0 12px}
     .question{min-inline-size:0;margin:0 0 16px}
     .question legend{font-weight:700;padding-inline:5px}
     .options{display:grid;gap:4px;margin-block:6px 12px}
@@ -24,8 +27,8 @@
   <header><a href="../">← К экспресс-аудиту</a></header>
   <section class="hero">
     <h1>Домашний Wi-Fi</h1>
-    <p>Ответьте на вопросы перед встречей со специалистом. Если чего-то не знаете, пропустите вопрос. Входить в настройки роутера не нужно.</p>
-    <p class="muted">После заполнения скопируйте ответы и отправьте их специалисту в вашем чате. Пароли, коды и QR-коды присылать не нужно.</p>
+    <p>Расскажите о своей сети перед встречей со специалистом. Любой вопрос можно пропустить.</p>
+    <p class="fine">Входить в настройки и присылать пароли или коды не нужно.</p>
   </section>
   <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
   <form id="wifi-form">
@@ -125,6 +128,7 @@
       <input id="window" name="timeWindow" type="text" maxlength="160">
     </fieldset>
 
+    <p class="copy-help muted">Скопируйте ответы и вставьте их в чат со специалистом.</p>
     <button type="button" id="copy-answers" hidden>Скопировать ответы</button>
     <p id="copy-status" role="status" class="muted"></p>
     <div id="copy-fallback" hidden>
