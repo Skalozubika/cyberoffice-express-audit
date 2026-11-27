@@ -33,7 +33,7 @@
       <legend>1. Какой у Вас роутер?</legend>
       <label for="model">Модель, если знаете</label>
       <input id="model" name="model" type="text" maxlength="100">
-      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера. Оставьте на фото только строку «Model» или «Модель», остальные данные закройте или обрежьте.</p>
+      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера.</p>
       <div class="options" role="group" aria-label="Откуда роутер">
         <label><input type="radio" name="source" value="Установил провайдер"> Установил провайдер</label>
         <label><input type="radio" name="source" value="Купили сами"> Купили сами</label>
@@ -106,12 +106,6 @@
         <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
         <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
       </div>
-      <p id="access-label">Знаете ли Вы, как открыть настройки, если понадобится?</p>
-      <div class="options" role="group" aria-labelledby="access-label">
-        <label><input type="radio" name="access" value="Да"> Да</label>
-        <label><input type="radio" name="access" value="Нет"> Нет</label>
-        <label><input type="radio" name="access" value="Не пробовали"> Не пробовали</label>
-      </div>
     </fieldset>
 
     <fieldset class="card question">
@@ -168,7 +162,7 @@
       ["Подключённые устройства", combine(value("devices"), detail("Другие", "otherDevices"), detail("Доступ вне дома", "remote"))],
       ["Что важно сохранить", value("important")],
       ["Меняли пароль Wi-Fi", value("passwordChanged")],
-      ["Кто меняет настройки", combine(value("admin"), detail("Знаю, как открыть настройки", "access"))],
+      ["Кто меняет настройки", value("admin")],
       ["Причина проверки", combine(value("reason"), value("details"))],
       ["Удобное время проверки", value("timeWindow")]
     ];
