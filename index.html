@@ -80,6 +80,7 @@ p{margin:0 0 12px}
 .risk.l4 .chain span:last-child{background:var(--warn-soft);color:var(--warn)}
 ol.first{margin:0;padding-left:20px} ol.first li{margin-bottom:4px}
 .step{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin-bottom:12px}
+.help-select{display:grid;place-items:center;flex:none;min-width:36px;min-height:36px;cursor:pointer}.help-select input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
 .step .head{display:flex;gap:10px;align-items:flex-start}
 .step .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
 .step .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}
@@ -459,8 +460,8 @@ function createAuditId(){
 function requestMessage(type){
   return ["Здравствуйте! Обращение в Cyber Office.","Тип: "+type,"Аудит: "+state.auditId];
 }
-function specialistHelpLink(step){
-  var message="Запрос помощи за донат — "+STEPS[step].title+"\nАудит: "+state.auditId;
+function specialistHelpLink(steps){
+  var message=["Запрос помощи за донат"].concat(steps.map(function(step){return "• "+STEPS[step].title;}),"Аудит: "+state.auditId).join("\n");
   return HELP_URL+"?text="+encodeURIComponent(message);
 }
 function renderFollowup(result,request){
@@ -573,6 +574,7 @@ function instrList(k){
   return items;
 }
 
+var helpSelection={auditId:null,steps:new Set()};
 function renderResult(){
   var R=compute();
   var c=el("div");
@@ -625,10 +627,28 @@ function renderResult(){
     c.appendChild(el("p",null,"Все инструкции доступны бесплатно."));
     c.appendChild(el("p",null,"Если Вам потребуется помощь специалиста, Вы можете воспользоваться ею за донат."));
     c.appendChild(el("p",null,"Донат — добровольное вознаграждение специалисту, размер которого Вы определяете сами, исходя из ценности полученной помощи."));
+    if(helpSelection.auditId!==state.auditId) helpSelection={auditId:state.auditId,steps:new Set()};
+    c.appendChild(el("p",null,"Отметьте услуги, с которыми нужна помощь, и нажмите кнопку под планом."));
+    var helpButton=el("button",{class:"btn",type:"button"},"Помощь специалиста за донат");
+    function selectedSteps(){return R.plan.filter(function(step){return helpSelection.steps.has(step);});}
+    function updateHelpButton(){helpButton.disabled=!selectedSteps().length;}
+    helpButton.addEventListener("click",function(){
+      window.open(specialistHelpLink(selectedSteps()),"_blank","noopener,noreferrer");
+    });
     R.plan.forEach(function(k,i){
       var st=STEPS[k];
       var box=el("article",{class:"step"});
       box.innerHTML="<div class='head'><div class='num'>"+(i+1)+"</div><div><h3>"+esc(st.title)+"</h3><div class='meta'>"+esc(st.time)+" · бесплатно</div><div>"+esc(st.why)+"</div></div></div>";
+      var pick=el("input",{type:"checkbox","aria-label":"Выбрать помощь: "+st.title});
+      pick.checked=helpSelection.steps.has(k);
+      pick.addEventListener("change",function(){
+        if(pick.checked) helpSelection.steps.add(k);
+        else helpSelection.steps.delete(k);
+        updateHelpButton();
+      });
+      var pickLabel=el("label",{class:"help-select"});
+      pickLabel.appendChild(pick);
+      box.querySelector(".head").prepend(pickLabel);
       var acts=el("div",{class:"acts"});
       var guides = guidesFor(k);
       var localId = "instruction-" + k;
@@ -645,7 +665,6 @@ function renderResult(){
         });
         acts.appendChild(bS);
       }
-      acts.appendChild(el("a",{class:"btn ghost",href:specialistHelpLink(k),target:"_blank",rel:"noopener noreferrer"},"Помощь специалиста за донат"));
       box.appendChild(acts);
       if(!guides.length){
         var ins=el("div",{class:"instr",id:localId});
@@ -655,6 +674,8 @@ function renderResult(){
       }
       c.appendChild(box);
     });
+    updateHelpButton();
+    c.appendChild(helpButton);
   }
 
   // Проводники для всех выбранных моделей, если они доступны.
