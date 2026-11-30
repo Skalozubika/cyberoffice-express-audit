@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Персональная цифровая диагностика · Cyber Office</title>
+  <link rel="stylesheet" href="../assets/settings.css">
+  <script src="form.js" defer></script>
+  <style>
+    .hero{padding-block:28px 12px}
+    .hero h1{max-width:18ch;text-wrap:balance}
+    .hero p{max-width:58ch}
+    .step-title:focus{outline:none}
+    .choices{display:flex;flex-wrap:wrap;gap:4px 18px}
+    .choices label{display:flex;align-items:center;gap:8px;min-height:44px}
+    .choices input{flex:none;inline-size:18px;block-size:18px;margin:0;accent-color:#16705e}
+    fieldset{min-inline-size:0}
+    legend{font-weight:700;padding-inline:6px}
+    .field input,.field textarea,#summary{width:100%;min-width:0}
+    textarea{font:inherit;padding:11px;border:1px solid #aab4b1;border-radius:9px;background:Canvas;color:CanvasText;resize:vertical}
+    .secondary{background:transparent;color:var(--link);border:1px solid currentColor}
+    button:disabled{opacity:.65;cursor:default}
+    .step-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    #answer-status:empty{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <header><a href="../">← К экспресс-аудиту</a></header>
+  <section class="hero">
+    <h1>Персональная цифровая диагностика</h1>
+    <p>Расскажите, какими устройствами и сервисами Вы пользуетесь. По ответам специалист предложит, что проверить в первую очередь. Любой вопрос можно пропустить.</p>
+    <p class="fine">Обозначайте аккаунты и устройства простыми словами, например «основная почта» или «личный телефон». Пароли, коды, адреса почты и реквизиты указывать не нужно.</p>
+    <p class="fine">Ответы остаются в открытой вкладке. Перед её закрытием скачайте файл, если хотите сохранить ответы.</p>
+  </section>
+  <noscript><p>Чтобы заполнить анкету и скачать ответы, включите JavaScript.</p></noscript>
+
+  <form id="diagnosis-form" autocomplete="off" hidden>
+    <p id="progress-label" class="fine">Шаг 1 из 4</p>
+    <progress id="progress" max="4" value="1" aria-labelledby="progress-label"></progress>
+
+    <section data-step aria-labelledby="context-title">
+      <h2 class="step-title" id="context-title" tabindex="-1">Устройства и сервисы</h2>
+      <fieldset class="card">
+        <legend>Что можно включить в разбор?</legend>
+        <div class="choices">
+          <label><input name="scope" type="checkbox" value="Личное"> Личное</label>
+          <label><input name="scope" type="checkbox" value="Семья и дом"> Семья и дом</label>
+          <label><input name="scope" type="checkbox" value="Работа или бизнес"> Работа или бизнес</label>
+          <label><input name="scope" type="checkbox" value="Пока не знаю"> Пока не знаю</label>
+        </div>
+      </fieldset>
+      <fieldset class="card">
+        <legend>Чем Вы пользуетесь?</legend>
+        <div class="choices">
+          <label><input name="services" type="checkbox" value="Почта"> Почта</label>
+          <label><input name="services" type="checkbox" value="Мессенджеры"> Мессенджеры</label>
+          <label><input name="services" type="checkbox" value="Банки и платежи"> Банки и платежи</label>
+          <label><input name="services" type="checkbox" value="Госуслуги"> Госуслуги</label>
+          <label><input name="services" type="checkbox" value="Соцсети"> Соцсети</label>
+          <label><input name="services" type="checkbox" value="Облако для фото и файлов"> Облако для фото и файлов</label>
+          <label><input name="services" type="checkbox" value="Рабочие сервисы"> Рабочие сервисы</label>
+          <label><input name="services" type="checkbox" value="Инвестиции или цифровые активы"> Инвестиции или цифровые активы</label>
+        </div>
+      </fieldset>
+      <fieldset class="card">
+        <legend>С каких устройств Вы обычно входите?</legend>
+        <div class="choices">
+          <label><input name="devices" type="checkbox" value="Личный телефон"> Личный телефон</label>
+          <label><input name="devices" type="checkbox" value="Личный компьютер или планшет"> Личный компьютер или планшет</label>
+          <label><input name="devices" type="checkbox" value="Общее устройство"> Общее устройство</label>
+          <label><input name="devices" type="checkbox" value="Рабочее устройство"> Рабочее устройство</label>
+        </div>
+        <label class="field">Кто ещё может пользоваться устройством или открыть сервис?
+          <input name="people" type="text" maxlength="200" placeholder="Например, семья пользуется общим планшетом">
+        </label>
+      </fieldset>
+      <label class="field">Что побудило Вас обратиться?
+        <textarea name="reason" rows="2" maxlength="400" placeholder="Например, хочу проверить заранее"></textarea>
+      </label>
+    </section>
+
+    <section data-step aria-labelledby="access-title" hidden>
+      <h2 class="step-title" id="access-title" tabindex="-1">Вход и восстановление</h2>
+      <p>Опишите до трёх важных сервисов. Можно начать с основной почты. Если способ входа или восстановления Вам неизвестен, напишите «Не знаю».</p>
+      <div id="service-entries"></div>
+      <button type="button" class="secondary" id="add-service">Добавить сервис</button>
+      <p id="service-count" class="fine" role="status"></p>
+    </section>
+
+    <section data-step aria-labelledby="scenarios-title" hidden>
+      <h2 class="step-title" id="scenarios-title" tabindex="-1">Если привычный доступ пропадёт</h2>
+      <div class="card">
+        <label class="field">Куда сложнее всего будет войти без основного телефона?
+          <input name="phoneLoss" type="text" maxlength="200" placeholder="Например, в рабочую почту">
+        </label>
+        <label class="field">Есть ли запасной способ входа без этого телефона?
+          <input name="alternative" type="text" maxlength="200" placeholder="Например, с доверенного компьютера или «Не знаю»">
+        </label>
+      </div>
+      <fieldset class="card">
+        <legend>Если устройство сломается, где останутся важные файлы?</legend>
+        <div class="choices">
+          <label><input name="backups" type="checkbox" value="В облаке"> В облаке</label>
+          <label><input name="backups" type="checkbox" value="На другом устройстве или диске"> На другом устройстве или диске</label>
+          <label><input name="backups" type="checkbox" value="Только на этом устройстве"> Только на этом устройстве</label>
+          <label><input name="backups" type="checkbox" value="Не знаю"> Не знаю</label>
+        </div>
+      </fieldset>
+      <fieldset class="card">
+        <legend>Что было бы особенно неприятно потерять?</legend>
+        <div class="choices">
+          <label><input name="priorities" type="checkbox" value="Доступ к деньгам"> Доступ к деньгам</label>
+          <label><input name="priorities" type="checkbox" value="Переписку или аккаунты"> Переписку или аккаунты</label>
+          <label><input name="priorities" type="checkbox" value="Рабочие данные"> Рабочие данные</label>
+          <label><input name="priorities" type="checkbox" value="Фото и документы"> Фото и документы</label>
+          <label><input name="priorities" type="checkbox" value="Пока не знаю"> Пока не знаю</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section data-step aria-labelledby="review-title" hidden>
+      <h2 class="step-title" id="review-title" tabindex="-1">Проверьте ответы</h2>
+      <label class="field" for="summary">В файл попадут только заполненные ответы.</label>
+      <textarea id="summary" rows="12" readonly></textarea>
+      <p class="fine">Файл сохраняется на Вашем устройстве без шифрования. Передайте его способом, который согласовали со специалистом.</p>
+      <button type="button" id="download">Скачать ответы</button>
+      <p id="answer-status" role="status"></p>
+    </section>
+
+    <div class="step-nav">
+      <button type="button" class="secondary" id="back" hidden>Назад</button>
+      <button type="button" id="next">Далее</button>
+    </div>
+  </form>
+</main>
+
+<template id="service-template">
+  <fieldset class="card service">
+    <legend>Сервис</legend>
+    <label class="field">Какой сервис?
+      <input data-service-field="name" type="text" maxlength="100" placeholder="Например, основная почта">
+    </label>
+    <label class="field">Как Вы входите и подтверждаете вход?
+      <input data-service-field="login" type="text" maxlength="200" placeholder="Например, пароль и подтверждение на телефоне">
+    </label>
+    <label class="field">На каких устройствах сервис открыт и кто ещё может им пользоваться?
+      <input data-service-field="access" type="text" maxlength="200" placeholder="Например, личный телефон и общий ноутбук">
+    </label>
+    <label class="field">Как Вы сможете восстановить доступ?
+      <input data-service-field="recovery" type="text" maxlength="200" placeholder="Например, через свой номер или запасную почту">
+    </label>
+    <label class="field">Есть ли запасной способ, если основной телефон недоступен?
+      <input data-service-field="backup" type="text" maxlength="200" placeholder="Например, через запасную почту с компьютера">
+    </label>
+    <button type="button" class="secondary" data-remove-service>Убрать сервис</button>
+  </fieldset>
+</template>
+</body>
+</html>
