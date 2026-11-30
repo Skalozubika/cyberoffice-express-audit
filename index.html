@@ -317,16 +317,26 @@ var tt; function toast(m){ var t=document.getElementById("toast"); t.textContent
 var app=document.getElementById("app");
 var preferredReply=null;
 var recommendationForm=null;
-var samsungTopic=new URLSearchParams(location.search).get("samsung");
-var samsungTopics=["code","find","theft","notifications","sim","passwords","telegram","other"];
+var instructionGuides={
+  iphone:{name:"iPhone",topics:{code:"Надёжный код-пароль",find:"«Найти iPhone»",sdp:"Защита украденного устройства",notif:"Скрытие текста уведомлений",cc:"Пункт управления на экране блокировки",sim:"PIN-код SIM",passwords:"Проверка сохранённых паролей"}},
+  samsung:{name:"Samsung",topics:{code:"Код блокировки экрана",find:"Поиск через Samsung и Google",theft:"Защита от кражи",notifications:"Скрыть текст уведомлений",sim:"PIN-код SIM",passwords:"Проверить утёкшие пароли",telegram:"Защитить Telegram"}}
+};
+var query=new URLSearchParams(location.search);
+var instructionPlatform=Object.keys(instructionGuides).find(function(platform){
+  var topic=query.get(platform);
+  return Object.hasOwn(instructionGuides[platform].topics,topic) || (platform==="samsung" && topic==="other");
+});
 
 /* ===== Экраны ===== */
 function render(){
   app.innerHTML="";
-  if(samsungTopics.includes(samsungTopic)){
-    var modelRequest=renderFollowup(null,{topic:samsungTopic});
-    modelRequest.prepend(el("p",null,"<a href='samsung/'>← К руководству Samsung</a>"));
-    app.appendChild(modelRequest);
+  if(instructionPlatform){
+    var guide=instructionGuides[instructionPlatform];
+    var instruction=renderFollowup(null,{guide:guide,topic:query.get(instructionPlatform)});
+    var back=el("p");
+    back.appendChild(el("a",{href:instructionPlatform+"/"},"← К руководству "+guide.name));
+    instruction.prepend(back);
+    app.appendChild(instruction);
     return;
   }
   if(state.screen==="intro") return renderIntro();
@@ -466,12 +476,18 @@ function specialistHelpLink(steps){
 }
 function renderFollowup(result,request){
   request=request||{};
-  var isPassport=request.passport, isSamsung=Boolean(request.topic);
-  var heading=isSamsung?"Получить инструкцию Samsung":isPassport?"Запросить цифровой паспорт":"Получить рекомендации";
+  var isPassport=request.passport, guide=request.guide;
+  var isSamsung=guide===instructionGuides.samsung;
+  var heading=guide?"Получить инструкцию "+guide.name+" бесплатно":isPassport?"Запросить цифровой паспорт":"Получить рекомендации";
   var section=el("section",{class:"card",id:isPassport?"passport-contact":"followup"});
   section.appendChild(el("h2",null,heading));
+  if(guide){
+    var topicTitle=guide.topics[request.topic];
+    if(topicTitle) section.appendChild(el("p",null,esc(topicTitle)));
+    section.appendChild(el("p",null,"Оставьте контакт. Команда «Киберофиса» пришлёт все шаги бесплатно после получения запроса."));
+  }
   var form=el("form",{class:"contact-form"});
-  form.innerHTML="<fieldset><legend>"+(isPassport?"Выберите, куда Вам ответить":"Выберите, куда Вам отправить рекомендации")+"</legend><div class='contact-options'>"+
+  form.innerHTML="<fieldset><legend>"+(isPassport||guide?"Выберите, куда Вам ответить":"Выберите, куда Вам отправить рекомендации")+"</legend><div class='contact-options'>"+
     "<label><input name='reply' type='radio' value='telegram' checked> Telegram</label>"+
     "<label><input name='reply' type='radio' value='email'> Email</label>"+
     "<label><input name='reply' type='radio' value='phone'> Телефон</label></div>"+
@@ -479,8 +495,8 @@ function renderFollowup(result,request){
     (isSamsung?"<p class='contact-field'><label>Модель Samsung Galaxy <input name='model' required maxlength='80' placeholder='Например, Galaxy A55'></label></p>":"")+
     "<div class='contact-field' data-email-field hidden><label>Ваш email <input name='address' type='email' autocomplete='email' maxlength='254'></label></div>"+
     "<div class='contact-field' data-phone-field hidden><label>Ваш номер телефона <input name='phone' type='tel' autocomplete='tel' maxlength='30' pattern='[+]?[0-9](?:[ ]?[0-9]){6,14}' placeholder='+7 900 123 45 67'></label></div></fieldset>"+
-    "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос"+(!isPassport && !isSamsung?" о рекомендациях или персональной диагностике":"")+".</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
-    "<button class='btn' type='submit'>"+(isPassport?"Отправить запрос":isSamsung?"Отправить запрос на инструкцию":"Отправить рекомендации")+"</button>";
+    "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос"+(!isPassport && !guide?" о рекомендациях или персональной диагностике":"")+".</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
+    "<button class='btn' type='submit'>"+(isPassport?"Отправить запрос":guide?"Запросить бесплатную инструкцию":"Отправить рекомендации")+"</button>";
   var field=form.querySelector("[data-email-field]");
   var input=form.elements.address;
   var phoneField=form.querySelector("[data-phone-field]");
@@ -500,23 +516,22 @@ function renderFollowup(result,request){
     phone.disabled=phoneField.hidden;
     phone.required=!phone.disabled;
     note.textContent=notes[channel];
-    if(!isPassport && !isSamsung) form.querySelector("button").textContent=channel==="phone"?"Заказать звонок":"Отправить рекомендации";
+    if(!isPassport && !guide) form.querySelector("button").textContent=channel==="phone"?"Заказать звонок":"Отправить рекомендации";
   }
   function sendRequest(){
     var channel=form.elements.reply.value;
-    var type=isPassport?"Запрос «Цифровой паспорт безопасности»":isSamsung?"Запрос полной инструкции Samsung":channel==="phone"?"Запрос рекомендаций и звонка":"Запрос рекомендаций";
+    var type=isPassport?"Запрос «Цифровой паспорт безопасности»":guide?"Запрос полной инструкции "+guide.name:channel==="phone"?"Запрос рекомендаций и звонка":"Запрос рекомендаций";
     var lines=state.auditId?requestMessage(type):["Здравствуйте! Обращение в Cyber Office.","Тип: "+type];
     lines.push(channel==="phone"?"Прошу позвонить мне. Мой номер: "+phone.value.trim()+".":channel==="email"?"Прошу ответить по email: "+input.value.trim()+".":"Прошу ответить в этот чат Telegram.");
     lines.push("Согласен(на) на обработку выбранного контакта для ответа на мой запрос.");
     if(isPassport) lines.push("Приоритет: запрос на персональную диагностику.");
-    if(isSamsung){
-      var topics={code:"Код блокировки экрана",find:"Поиск через Samsung и Google",theft:"Защита от кражи",notifications:"Скрыть текст уведомлений",sim:"PIN-код SIM",passwords:"Проверить утёкшие пароли",telegram:"Защитить Telegram"};
-      lines.push("Модель: "+form.elements.model.value.trim());
-      if(topics[request.topic]) lines.push("Настройка: "+topics[request.topic]);
-      lines.push("Прошу прислать все шаги инструкции для моей модели.");
+    if(guide){
+      lines.push(isSamsung?"Модель: "+form.elements.model.value.trim():"Устройство: "+guide.name);
+      if(guide.topics[request.topic]) lines.push("Настройка: "+guide.topics[request.topic]);
+      lines.push("Прошу прислать полную инструкцию для самостоятельной настройки.");
     }
     if(result && !isPassport && result.plan.length) lines.push("Мой план: "+result.plan.map(function(key){return STEPS[key].title;}).join("; "));
-    if(!isSamsung && !isPassport) preferredReply={channel:channel,address:channel==="email"?input.value.trim():channel==="phone"?phone.value.trim():""};
+    if(!guide && !isPassport) preferredReply={channel:channel,address:channel==="email"?input.value.trim():channel==="phone"?phone.value.trim():""};
     if(channel==="email"){
       var operatorEmail="9940404@mail.ru";
       location.href="mailto:"+operatorEmail+"?subject="+encodeURIComponent((isPassport?"Приоритет · ":"")+type)+"&body="+encodeURIComponent(lines.join("\r\n"));
@@ -534,7 +549,7 @@ function renderFollowup(result,request){
     sendRequest();
   });
   if(isSamsung && request.topic!=="other") form.elements.model.value="Galaxy S26";
-  if(!isSamsung && !isPassport) recommendationForm=form;
+  if(!guide && !isPassport) recommendationForm=form;
   if(isPassport){
     request.submit=function(){
       var selectedChannel=recommendationForm.elements.reply.value;
@@ -624,7 +639,7 @@ function renderResult(){
   if(R.plan.length){
     c.appendChild(el("h2",null,"Экспресс-план цифровой защиты готов!"));
     c.appendChild(el("p",null,"Мы расположили рекомендации в порядке важности."));
-    c.appendChild(el("p",null,"Все инструкции доступны бесплатно."));
+    c.appendChild(el("p",null,"Полные инструкции по настройке телефона отправим бесплатно, когда Вы оставите контакт."));
     c.appendChild(el("p",null,"Если Вам потребуется помощь специалиста, Вы можете воспользоваться ею за донат."));
     c.appendChild(el("p",null,"Донат — добровольное вознаграждение специалисту, размер которого Вы определяете сами, исходя из ценности полученной помощи."));
     if(helpSelection.auditId!==state.auditId) helpSelection={auditId:state.auditId,steps:new Set()};
