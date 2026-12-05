@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пароли, мессенджеры и домашний Wi-Fi · Киберофис</title>
+  <meta name="description" content="Как хранить пароли на iPhone, защитить мессенджеры и проверить Wi-Fi в арендованной квартире.">
+  <link rel="stylesheet" href="../../assets/settings.css">
+  <style>
+    :root {
+      --paper: #f5f2e9;
+      --panel: #fffdf7;
+      --line: #d7ded4;
+      --ink: #20342c;
+      --subtle: #50645a;
+      --soft: #e8f0e7;
+      --outline: #a7bdb0;
+      --hero: #1b4236;
+      --hero-card: #275144;
+      --hero-ink: #fbf8ee;
+      --hero-muted: #d7e9dd;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    body { font-size: 16px; }
+    main { max-width: 1032px; padding: 18px clamp(14px, 4vw, 36px) 48px; }
+    header { margin-bottom: 18px; border-color: var(--line); }
+    header strong { font-size: 13px; letter-spacing: .11em; }
+    h1, h2, h3, p { margin: 0; }
+    h1, .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+    h1 { font-size: clamp(32px, 6vw, 61px); line-height: 1.05; max-width: 18ch; text-wrap: balance; }
+    .section-title { font-size: clamp(29px, 4.8vw, 43px); line-height: 1.15; }
+    .lead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: clamp(18px, 4vw, 42px);
+      align-items: end;
+      padding: clamp(20px, 5vw, 44px);
+      background: var(--hero);
+      color: var(--hero-ink);
+      border-radius: 20px;
+    }
+    .lead p { max-width: 43ch; margin-top: 16px; color: var(--hero-muted); }
+    .guide-nav { display: grid; gap: 8px; }
+    .guide-nav a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 10px 13px;
+      background: var(--hero-card);
+      color: var(--hero-ink);
+      border: 1px solid #6b978560;
+      border-radius: 10px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .guide-nav a:hover { text-decoration: underline; }
+    .guide-nav span { flex: none; color: var(--hero-muted); }
+    .section { margin-top: 36px; scroll-margin-top: 18px; }
+    .section-intro { margin: 8px 0 16px; max-width: 69ch; color: var(--subtle); }
+    .panel {
+      min-width: 0;
+      margin-top: 12px;
+      padding: clamp(16px, 3.2vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--panel);
+    }
+    .panel h3 { font-size: 20px; line-height: 1.25; }
+    .panel p { margin-top: 10px; }
+    .panel ol, .panel ul { margin: 12px 0 0; padding-inline-start: 23px; }
+    .panel li + li { margin-top: 9px; }
+    .path, .check, .note {
+      margin-top: 14px;
+      padding: 10px 13px;
+      background: var(--soft);
+      border-radius: 8px;
+    }
+    .path { font-weight: 650; }
+    .note { border-inline-start: 3px solid var(--outline); }
+    .two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    details.panel summary { font-weight: 700; min-height: 24px; }
+    .wifi-steps { display: grid; gap: 12px; }
+    .wifi-steps .panel { margin-top: 0; }
+    .handoff { margin-top: 26px; border-color: var(--outline); }
+    @media (max-width: 660px) {
+      .lead, .two-up { grid-template-columns: 1fr; }
+      .lead { align-items: start; border-radius: 16px; }
+      .two-up { gap: 0; }
+      .section { margin-top: 28px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #172521;
+        --panel: #21322d;
+        --line: #3d564d;
+        --ink: #eff3ea;
+        --subtle: #c1d0c7;
+        --soft: #2b443a;
+        --outline: #6f9d8b;
+        --hero: #15382e;
+        --hero-card: #254c40;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <strong>КИБЕРОФИС</strong>
+    <a href="../../">К экспресс-аудиту</a>
+  </header>
+
+  <div class="lead">
+    <div>
+      <h1>Пароли, мессенджеры и домашний Wi-Fi</h1>
+      <p>Пошаговая инструкция для iPhone. Если Вы снимаете квартиру, начните с проверки сети и выясните, кто управляет роутером.</p>
+    </div>
+    <nav class="guide-nav" aria-label="Разделы инструкции">
+      <a href="#wifi">Проверить Wi-Fi <span aria-hidden="true">↓</span></a>
+      <a href="#passwords">Разобраться с паролями <span aria-hidden="true">↓</span></a>
+      <a href="#messengers">Защитить мессенджеры <span aria-hidden="true">↓</span></a>
+    </nav>
+  </div>
+
+  <section id="wifi" class="section" aria-labelledby="wifi-title">
+    <h2 class="section-title" id="wifi-title">Wi-Fi в арендованной квартире</h2>
+    <p class="section-intro">Роутер в квартире и название сети с номером квартиры помогают её найти. Чтобы понять, отдельная ли сеть, нужно выяснить, кто к ней подключается и кто её обслуживает.</p>
+    <div class="wifi-steps">
+      <article class="panel">
+        <h3>Сначала соберите три ответа</h3>
+        <ol>
+          <li>На iPhone откройте <strong>«Настройки» → «Wi-Fi»</strong>. Сеть с галочкой — та, к которой Вы подключены сейчас. Если рядом есть предупреждение о слабой защите или сеть открыта, сообщите об этом специалисту.</li>
+          <li>Спросите владельца квартиры, кому предназначена эта сеть и кто получил пароль: только жильцам квартиры или также соседям и другим жильцам дома.</li>
+          <li>Уточните, кто управляет роутером — Вы, владелец квартиры или провайдер — и с кем согласовывать изменения. Запишите, что должно продолжать работать, например рабочий ноутбук, телевизор или камеры.</li>
+        </ol>
+        <p class="note"><strong>Пока достаточно наблюдений.</strong> На этом этапе оставьте настройки и подключение как есть.</p>
+      </article>
+      <article class="panel">
+        <h3>Что проверить и при необходимости настроить</h3>
+        <p><strong>Если сеть общая или пока неизвестно, чья она:</strong> свяжитесь с владельцем или провайдером. Уточните, есть ли отдельная сеть для квартиры и изолированы ли её устройства от устройств других жильцов. До этого для важных операций можно пользоваться мобильным интернетом, если он доступен.</p>
+        <p><strong>Если сеть отдельная и изменения согласованы:</strong> начните с проверок ниже. Для Reyee RG‑EW1300G и других роутеров сверяйте названия пунктов с тем меню, которое видите.</p>
+        <ul>
+          <li><strong>Доступ к настройкам.</strong> Проверьте, остался ли заводской пароль администратора. Если остался, согласуйте замену на уникальный пароль, отличающийся от пароля Wi-Fi.</li>
+          <li><strong>Защита Wi-Fi.</strong> В настройках своей сети проверьте, включено ли WPA2-Personal (AES) или WPA3-Personal, если его поддерживают Ваши устройства. Если пароль известен посторонним, согласуйте замену и заранее учтите, какие устройства придётся подключить заново.</li>
+          <li><strong>Гостевой доступ.</strong> Если сетью пользуются гости, проверьте, можно ли выделить им отдельную сеть с собственным паролем и доступом только в интернет.</li>
+          <li><strong>Прошивка и внешний доступ.</strong> Уточните, кто ставит обновления. Если включены удалённое управление или доступ к устройствам извне, сначала выясните, для чего они нужны и что зависит от них.</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>Как проверим результат</h3>
+        <p>До изменений проверим интернет, сверим подключённые устройства и согласуем, как вернуть настройку при сбое. Затем меняем одну настройку за раз и повторяем проверку. Для гостевой сети проверяем с подключённого к ней телефона, что интернет работает, а заранее выбранное домашнее устройство недоступно.</p>
+        <p class="check"><strong>После сопровождения</strong> Вы получите сводку: что проверили, что изменили, что осталось и как убедились, что связь и нужные устройства работают.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="passwords" class="section" aria-labelledby="passwords-title">
+    <h2 class="section-title" id="passwords-title">Пароли на iPhone</h2>
+    <p class="section-intro">Встроенный менеджер Apple хранит пароли от почты и других сервисов. Начните с основной почты: через неё часто можно восстановить доступ к другим аккаунтам.</p>
+    <article class="panel">
+      <ol>
+        <li>Откройте приложение <strong>«Пароли»</strong> и подтвердите вход через Face ID или код iPhone. На iOS 17 откройте <strong>«Настройки» → «Пароли»</strong>.</li>
+        <li>Найдите запись для основной почты. В разделе <strong>«Безопасность»</strong> или <strong>«Рекомендации по безопасности»</strong> посмотрите, есть ли предупреждение об утечке, слабом или повторяющемся пароле.</li>
+        <li>Если пароль под угрозой, смените его в официальном приложении или на сайте самой почты. Когда iPhone предложит создать и сохранить надёжный пароль, воспользуйтесь подсказкой.</li>
+      </ol>
+      <p class="check"><strong>Проверка.</strong> В менеджере видна обновлённая запись для нужного сервиса. При следующем входе iPhone предлагает актуальный пароль.</p>
+    </article>
+  </section>
+
+  <section id="messengers" class="section" aria-labelledby="messengers-title">
+    <h2 class="section-title" id="messengers-title">Дополнительная защита мессенджеров</h2>
+    <p class="section-intro">Она помогает защитить аккаунт при новом входе, даже если постороннему стал известен код подтверждения.</p>
+    <div class="two-up">
+      <article class="panel" id="telegram">
+        <h3>Telegram</h3>
+        <p class="path">Настройки → Конфиденциальность → Облачный пароль</p>
+        <ol>
+          <li>Установите уникальный пароль и сохраните его в менеджере паролей.</li>
+          <li>Добавьте почту для восстановления и подтвердите её.</li>
+          <li>В разделе <strong>«Устройства»</strong> посмотрите, где открыт аккаунт. Завершите только те сеансы, которые точно не Ваши.</li>
+        </ol>
+        <p class="check"><strong>Проверка.</strong> Облачный пароль включён, почта подтверждена, в списке остались Ваши сеансы.</p>
+      </article>
+      <article class="panel" id="whatsapp">
+        <h3>WhatsApp</h3>
+        <p class="path">Настройки → Аккаунт → Двухшаговая проверка</p>
+        <ol>
+          <li>Нажмите <strong>«Включить»</strong> и задайте шестизначный PIN. Выберите PIN, который отличается от кода разблокировки телефона.</li>
+          <li>Добавьте адрес почты для восстановления доступа и проверьте, что он указан верно.</li>
+          <li>Откройте <strong>«Связанные устройства»</strong>. Выйдите из сеансов на устройствах, которые точно не Ваши.</li>
+        </ol>
+        <p class="check"><strong>Проверка.</strong> Двухшаговая проверка включена, адрес для восстановления актуален.</p>
+      </article>
+    </div>
+
+    <details class="panel" id="max">
+      <summary>Если Вы пользуетесь MAX</summary>
+      <p class="path">Настройки → Безопасность → Пароль для входа</p>
+      <ol>
+        <li>Нажмите <strong>«Установить пароль»</strong>, задайте уникальный пароль и сохраните его в менеджере.</li>
+        <li>Укажите почту для восстановления и подтвердите её кодом из письма.</li>
+      </ol>
+      <p class="check"><strong>Проверка.</strong> Пароль для входа установлен, почта подтверждена.</p>
+    </details>
+  </section>
+
+  <section class="panel handoff" aria-labelledby="help-title">
+    <h2 id="help-title">Если хотите пройти настройку вместе</h2>
+    <p>Ответьте в чате, где получили инструкцию. По Wi-Fi достаточно написать, кто пользуется сетью, кто управляет роутером и что важно сохранить в работе. Пароли, PIN, коды и QR-коды оставьте у себя.</p>
+    <p>Инструкция бесплатна. За донат специалист может провести настройку вместе с Вами и помочь проверить результат на Ваших устройствах.</p>
+  </section>
+</main>
+</body>
+</html>
