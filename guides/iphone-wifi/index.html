@@ -6,109 +6,7 @@
   <title>Пароли, мессенджеры и домашний Wi-Fi · Киберофис</title>
   <meta name="description" content="Как хранить пароли на iPhone, защитить мессенджеры и проверить Wi-Fi в арендованной квартире.">
   <link rel="stylesheet" href="../../assets/settings.css">
-  <style>
-    :root {
-      --paper: #f5f2e9;
-      --panel: #fffdf7;
-      --line: #d7ded4;
-      --ink: #20342c;
-      --subtle: #50645a;
-      --soft: #e8f0e7;
-      --outline: #a7bdb0;
-      --hero: #1b4236;
-      --hero-card: #275144;
-      --hero-ink: #fbf8ee;
-      --hero-muted: #d7e9dd;
-      background: var(--paper);
-      color: var(--ink);
-    }
-    body { font-size: 16px; }
-    main { max-width: 1032px; padding: 18px clamp(14px, 4vw, 36px) 48px; }
-    header { margin-bottom: 18px; border-color: var(--line); }
-    header strong { font-size: 13px; letter-spacing: .11em; }
-    h1, h2, h3, p { margin: 0; }
-    h1, .section-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 500;
-      letter-spacing: -.025em;
-    }
-    h1 { font-size: clamp(32px, 6vw, 61px); line-height: 1.05; max-width: 18ch; text-wrap: balance; }
-    .section-title { font-size: clamp(29px, 4.8vw, 43px); line-height: 1.15; }
-    .lead {
-      display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-      gap: clamp(18px, 4vw, 42px);
-      align-items: end;
-      padding: clamp(20px, 5vw, 44px);
-      background: var(--hero);
-      color: var(--hero-ink);
-      border-radius: 20px;
-    }
-    .lead p { max-width: 43ch; margin-top: 16px; color: var(--hero-muted); }
-    .guide-nav { display: grid; gap: 8px; }
-    .guide-nav a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      min-height: 48px;
-      padding: 10px 13px;
-      background: var(--hero-card);
-      color: var(--hero-ink);
-      border: 1px solid #6b978560;
-      border-radius: 10px;
-      font-weight: 650;
-      text-decoration: none;
-    }
-    .guide-nav a:hover { text-decoration: underline; }
-    .guide-nav span { flex: none; color: var(--hero-muted); }
-    .section { margin-top: 36px; scroll-margin-top: 18px; }
-    .section-intro { margin: 8px 0 16px; max-width: 69ch; color: var(--subtle); }
-    .panel {
-      min-width: 0;
-      margin-top: 12px;
-      padding: clamp(16px, 3.2vw, 28px);
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: var(--panel);
-    }
-    .panel h3 { font-size: 20px; line-height: 1.25; }
-    .panel p { margin-top: 10px; }
-    .panel ol, .panel ul { margin: 12px 0 0; padding-inline-start: 23px; }
-    .panel li + li { margin-top: 9px; }
-    .path, .check, .note {
-      margin-top: 14px;
-      padding: 10px 13px;
-      background: var(--soft);
-      border-radius: 8px;
-    }
-    .path { font-weight: 650; }
-    .note { border-inline-start: 3px solid var(--outline); }
-    .two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    details.panel summary { font-weight: 700; min-height: 24px; }
-    .wifi-steps { display: grid; gap: 12px; }
-    .wifi-steps .panel { margin-top: 0; }
-    .handoff { margin-top: 26px; border-color: var(--outline); }
-    @media (max-width: 660px) {
-      .lead, .two-up { grid-template-columns: 1fr; }
-      .lead { align-items: start; border-radius: 16px; }
-      .two-up { gap: 0; }
-      .section { margin-top: 28px; }
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #172521;
-        --panel: #21322d;
-        --line: #3d564d;
-        --ink: #eff3ea;
-        --subtle: #c1d0c7;
-        --soft: #2b443a;
-        --outline: #6f9d8b;
-        --hero: #15382e;
-        --hero-card: #254c40;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="../../assets/client-guide.css">
 </head>
 <body>
 <main>
@@ -132,6 +30,7 @@
   <section id="wifi" class="section" aria-labelledby="wifi-title">
     <h2 class="section-title" id="wifi-title">Wi-Fi в арендованной квартире</h2>
     <p class="section-intro">Роутер в квартире и название сети с номером квартиры помогают её найти. Чтобы понять, отдельная ли сеть, нужно выяснить, кто к ней подключается и кто её обслуживает.</p>
+    <p class="section-intro"><a href="#rg-ew1300g">Перейти к инструкции для Reyee RG-EW1300G</a></p>
     <div class="wifi-steps">
       <article class="panel">
         <h3>Сначала соберите три ответа</h3>
@@ -145,13 +44,35 @@
       <article class="panel">
         <h3>Что проверить и при необходимости настроить</h3>
         <p><strong>Если сеть общая или пока неизвестно, чья она:</strong> свяжитесь с владельцем или провайдером. Уточните, есть ли отдельная сеть для квартиры и изолированы ли её устройства от устройств других жильцов. До этого для важных операций можно пользоваться мобильным интернетом, если он доступен.</p>
-        <p><strong>Если сеть отдельная и изменения согласованы:</strong> начните с проверок ниже. Для Reyee RG‑EW1300G и других роутеров сверяйте названия пунктов с тем меню, которое видите.</p>
+        <p><strong>Если сеть отдельная и изменения согласованы:</strong> проверьте настройки в панели своего роутера.</p>
         <ul>
           <li><strong>Доступ к настройкам.</strong> Проверьте, остался ли заводской пароль администратора. Если остался, согласуйте замену на уникальный пароль, отличающийся от пароля Wi-Fi.</li>
           <li><strong>Защита Wi-Fi.</strong> В настройках своей сети проверьте, включено ли WPA2-Personal (AES) или WPA3-Personal, если его поддерживают Ваши устройства. Если пароль известен посторонним, согласуйте замену и заранее учтите, какие устройства придётся подключить заново.</li>
           <li><strong>Гостевой доступ.</strong> Если сетью пользуются гости, проверьте, можно ли выделить им отдельную сеть с собственным паролем и доступом только в интернет.</li>
           <li><strong>Прошивка и внешний доступ.</strong> Уточните, кто ставит обновления. Если включены удалённое управление или доступ к устройствам извне, сначала выясните, для чего они нужны и что зависит от них.</li>
         </ul>
+      </article>
+      <article class="panel" id="rg-ew1300g">
+        <h3>Как настроить Reyee RG-EW1300G</h3>
+        <p>Пути ниже сверены с веб-интерфейсом ReyeeOS 1.308, 1.313 и 1.317. Для арендованной квартиры сначала уточните, кто управляет роутером и может разрешить изменения.</p>
+        <p>Перед первым изменением проверьте, какие устройства работают, и согласуйте с владельцем резервную копию настроек. Где её сделать, указано ниже.</p>
+        <ol>
+          <li><strong>Откройте панель роутера.</strong> Подключитесь к своему Wi-Fi и введите в адресной строке браузера <strong>192.168.110.1</strong>. Это стандартный адрес Reyee для этой модели. Если панель Reyee не открылась, уточните у владельца адрес именно этого роутера. Для входа используйте пароль администратора, который согласовали с владельцем.</li>
+          <li><strong>Проверьте защиту Wi-Fi.</strong> На телефоне откройте <strong>Wi-Fi → Wi-Fi Settings</strong>, выберите основную сеть и посмотрите поле <strong>Security</strong>. Для совместимости с разными устройствами можно выбрать <strong>WPA2-PSK</strong>. Если все Ваши устройства поддерживают WPA3, можно выбрать <strong>WPA3-SAE</strong>. Если пароль слабый или его знают посторонние, задайте новый. После <strong>Save</strong> заново подключите устройства к сети, если они отключились.</li>
+          <li><strong>Проверьте пароль администратора.</strong> На телефоне откройте <strong>More → System → Password</strong>. Если пароль общий с Wi-Fi или известен посторонним, согласуйте замену. Введите текущий и новый пароли, сохраните и проверьте повторный вход. Держите новый пароль у себя и согласуйте, кому он нужен для управления роутером.</li>
+          <li><strong>Настройте гостевую сеть, если она нужна.</strong> Откройте вид для компьютера через <strong>More → Switch to PC view</strong>, затем <strong>More → WLAN → Wi-Fi → Guest Wi-Fi</strong>. Добавьте сеть с отдельным именем и паролем, включите <strong>Guest Isolation</strong> и сохраните. Убедитесь с телефона в гостевой сети, что интернет работает, а устройство, доступное из основной сети, из гостевой недоступно.</li>
+          <li><strong>Проверьте прошивку и удалённый доступ.</strong> На телефоне откройте <strong>More → System → Online Upgrade</strong>, чтобы увидеть версию и наличие обновления. Если нужно обновить роутер, согласуйте время перезагрузки. В виде для компьютера откройте <strong>More → System → Login → Remote Access</strong>. Если удалённый доступ включён, выясните у владельца или провайдера, пользуются ли им. Отключайте его после согласования.</li>
+        </ol>
+        <details>
+          <summary>Пути в меню с компьютера и резервная копия</summary>
+          <ul>
+            <li><strong>Основная сеть</strong> — More → WLAN → Wi-Fi → Wi-Fi Settings.</li>
+            <li><strong>Пароль администратора</strong> — More → System → Login → Login Password.</li>
+            <li><strong>Версия и обновление</strong> — More → System → Upgrade → Online Upgrade.</li>
+            <li><strong>Резервная копия</strong> — More → System → Management → Backup &amp; Import → Backup. Согласуйте с владельцем, кто сохранит копию перед изменениями. Храните файл у себя и не пересылайте его в чат.</li>
+          </ul>
+        </details>
+        <p class="note">Если меню выглядит иначе, запишите версию из <strong>Online Upgrade</strong> и пришлите её специалисту. При потере доступа к панели попросите владельца помочь со входом. Сброс к заводским настройкам может отключить интернет.</p>
       </article>
       <article class="panel">
         <h3>Как проверим результат</h3>
