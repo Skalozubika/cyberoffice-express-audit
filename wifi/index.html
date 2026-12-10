@@ -36,7 +36,7 @@
       <legend>1. Какой у Вас роутер?</legend>
       <label for="model">Модель, если знаете</label>
       <input id="model" name="model" type="text" maxlength="100">
-      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера.</p>
+      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера, закрыв пароли и QR-коды.</p>
       <div class="options" role="group" aria-label="Откуда роутер">
         <label><input type="radio" name="source" value="Установил провайдер"> Установил провайдер</label>
         <label><input type="radio" name="source" value="Купили сами"> Купили сами</label>
@@ -67,6 +67,12 @@
         <label><input type="radio" name="guest" value="Да"> Да</label>
         <label><input type="radio" name="guest" value="Нет, все в одной сети"> Нет, все в одной сети</label>
         <label><input type="radio" name="guest" value="Не знаю"> Не знаю</label>
+      </div>
+      <p id="guest-setup-label">Нужно ли настроить гостевой Wi-Fi?</p>
+      <div class="options" role="group" aria-labelledby="guest-setup-label">
+        <label><input type="radio" name="guestSetup" value="Да"> Да</label>
+        <label><input type="radio" name="guestSetup" value="Нет"> Нет</label>
+        <label><input type="radio" name="guestSetup" value="Не уверен(а)"> Не уверен(а)</label>
       </div>
     </fieldset>
 
@@ -109,6 +115,7 @@
         <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
         <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
       </div>
+      <p class="fine">Подготовьте к встрече пароль для входа в панель управления роутером. Если его не меняли, заводские данные для входа могут быть указаны на наклейке или в инструкции к роутеру. Пароль оставьте у себя и введите его самостоятельно во время настройки.</p>
     </fieldset>
 
     <fieldset class="card question">
@@ -162,7 +169,7 @@
     const rows = [
       ["Роутер", combine(value("model"), value("source"), detail("Провайдер", "provider"))],
       ["Дополнительные точки Wi-Fi", value("points")],
-      ["Кто пользуется Wi-Fi", combine(value("people"), detail("Отдельная сеть", "guest"))],
+      ["Кто пользуется Wi-Fi", combine(value("people"), detail("Отдельная сеть", "guest"), detail("Нужна настройка гостевого Wi-Fi", "guestSetup"))],
       ["Подключённые устройства", combine(value("devices"), detail("Другие", "otherDevices"), detail("Доступ вне дома", "remote"))],
       ["Что важно сохранить", value("important")],
       ["Меняли пароль Wi-Fi", value("passwordChanged")],
