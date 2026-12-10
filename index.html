@@ -117,9 +117,16 @@ a.btn{text-decoration:none;text-align:center}.contact-choice{display:flex;align-
 .contact-form{margin-top:16px}.contact-form fieldset{border:0;padding:0;margin:0;min-inline-size:0}.contact-form legend,.contact-field label{font-weight:700}.contact-options{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}.contact-options label{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}.contact-field label{display:block;margin-bottom:6px}.contact-field input{width:100%;max-width:100%;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
 .intro{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .intro-title{font-size:clamp(16px,5.5vw,24px)}
-.intro-explanation summary{cursor:pointer;font-weight:700;padding-block:4px}
-.intro-explanation details[open] summary{margin-bottom:12px}
-.intro-action{position:fixed;z-index:2;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(18px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.intro-explanation>h3{margin-top:16px}
+.intro-explanation>p:last-child{margin-bottom:0}
+.intro-example{display:flex;align-items:flex-start;gap:12px;margin:14px 0;padding:12px;background:var(--accent-soft);border-radius:11px}
+.intro-example img{width:clamp(70px,19vw,108px);height:auto;flex:none;border-radius:8px}
+.intro-example h4{margin:0 0 4px;font-size:15px;line-height:1.35;color:var(--accent)}
+.intro-example p{margin:0}
+.intro-example a,.risk-example a{color:inherit}
+.question-scene,.risk-example{padding:10px 12px;border-inline-start:3px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
+.risk-example{margin:12px 0 0}
+.intro-action{position:fixed;z-index:2;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--line);padding:12px max(18px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 .intro-action .btn{display:block;width:100%;max-width:604px;margin:0 auto}
 .map summary{cursor:pointer;font-weight:700;font-size:18px}.protection{display:flex;align-items:center;gap:16px}.protection p{margin:6px 0 0}.protection .risk-flag{color:var(--crit)}.score-ring{--ring:var(--ok);flex:none;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--surface) 82%,transparent 84%),conic-gradient(var(--ring) var(--score),var(--line) 0);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2}.crit .score-ring{--ring:var(--crit)}.warn .score-ring{--ring:var(--warn)}.score-ring strong{font-size:28px}.score-ring span{font-size:12px}@media(max-width:360px){.score-ring{width:74px}.protection{gap:10px;padding-inline:12px}}
 </style>
@@ -131,6 +138,30 @@ a.btn{text-decoration:none;text-align:center}.contact-choice{display:flex;align-
 
 </div>
 <div class="toast" id="toast" role="status"></div>
+<template id="intro-explanation">
+  <section class="card small intro-explanation" aria-labelledby="intro-explanation-title">
+    <h2 id="intro-explanation-title">Зачем это нужно Вам?</h2>
+    <p>Наша цель — помочь увидеть риски, с которыми Вы каждый день сталкиваетесь в цифровом мире, понять, как их снизить, и научиться защищать себя и своих близких.</p>
+    <h3>Почему это важно</h3>
+    <p>Потерянный телефон, ненадёжный пароль или звонок мошенника могут привести к потере доступа к аккаунтам, утечке личных данных и потере денег. Многие риски можно снизить с помощью простых настроек.</p>
+    <article class="intro-example" aria-labelledby="video-call-example-title">
+      <img src="assets/audit-video-call.webp" width="320" height="240" alt="">
+      <div>
+        <h4 id="video-call-example-title">«Коллеги» на экране</h4>
+        <p>В 2024 году сотрудник компании в Гонконге перевёл мошенникам около 25 млн долларов после видеозвонка. Лица и голоса коллег были подделаны. <a href="https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk" target="_blank" rel="noopener noreferrer" aria-label="Источник истории о видеозвонке">Источник</a></p>
+      </div>
+    </article>
+    <p><b>Главное — знать, на что сейчас обратить внимание!</b></p>
+    <h3>Что Вы получите</h3>
+    <p>Персональные рекомендации на основе Ваших ответов: какие риски выявлены, что сделать в первую очередь и как проверить результат.</p>
+    <p>Вы сможете выполнить рекомендации самостоятельно по нашей инструкции или воспользоваться помощью специалиста «Киберофис».</p>
+    <h3>Как отвечать</h3>
+    <p>Чем точнее Ваши ответы, тем полезнее будут наши рекомендации. Постарайтесь отвечать честно, как есть на самом деле. Если сомневаетесь — проверьте или выберите «Не знаю». Мы поможем разобраться.</p>
+    <p>Мы не запрашиваем пароли, коды подтверждения, данные банковских карт и документы.</p>
+    <p>Ответы сохраняются в этом браузере. Вы сами решаете, отправлять ли рекомендации или связываться с нами.</p>
+    <p><a href="video-call-safety.html">Памятка о поддельных ссылках на видеозвонки</a></p>
+  </section>
+</template>
 <script>
 (function(){
 "use strict";
@@ -155,7 +186,7 @@ var Q = [
   why:"Если телефон нельзя быстро заблокировать, в нём остаются открытыми почта, банк и коды из SMS.",
   opts:[{t:"Да, знаю как и могу войти в нужную учётную запись",s:"Z"},{t:"Поиск включён, но пароль от аккаунта не помню",s:3},{t:"Не знаю, включён ли поиск",s:"N"},{t:"Не задумывался",s:4}]},
  {id:"a3", code:"А3", th:"A", step:"call", text:"Как Вы поступите, если звонящий попросит ввести код из SMS?",
-  scenario:"Вам звонит человек, представляется сотрудником банка или государственной службы. Он знает Ваше имя и паспортные данные, сообщает о подозрительной операции. Он спокойно отвечает на вопросы, и всё выглядит убедительно.\nЧерез несколько минут Вам приходит SMS с кодом. Собеседник просит помочь отменить подозрительную операцию.",
+  scenario:"«Я из банка. По Вашему счёту идёт подозрительный перевод». Звонящий знает Ваше имя и паспортные данные. Приходит SMS с кодом, и он просит ввести его, чтобы «отменить перевод».",
   why:"Паспортные данные не подтверждают личность звонящего. Завершите разговор и проверьте информацию через официальное приложение или проверенный номер.",
   opts:[{t:"Попрошу назвать дополнительные сведения. Если всё совпадёт, продолжу разговор",s:4,why:"Знание личных данных не подтверждает личность звонящего."},{t:"Не назову код, но могу самостоятельно ввести его для отмены операции",s:5,why:"Ввод кода по указанию звонящего может подтвердить чужую операцию или вход."},{t:"Завершу разговор. Если ничего не сообщал и не подтверждал, значит, всё в порядке",s:3,why:"Завершение звонка снижает риск. Проверьте, не было ли попытки входа или операции."},{t:"Завершу разговор и самостоятельно проверю информацию через официальное приложение или номер банка",s:"Z",why:"Самостоятельное обращение в организацию помогает проверить ситуацию."},{t:"Не уверен, как поступлю",s:"N",excl:true}]},
  {id:"b1", code:"Б1", th:"B", step:"pwd", text:"Как Вы создаёте и храните свои пароли?",
@@ -350,9 +381,7 @@ function renderIntro(){
   c.appendChild(el("h1",{class:"intro-title"},"КИБЕРОФИС «CYBER OFFICE»"));
   c.appendChild(el("h3",null,"Бесплатный экспресс-аудит цифровой безопасности"));
   c.appendChild(el("p",null,"До 11 вопросов, около 5 минут."));
-  var card=el("section",{class:"card small intro-explanation","aria-labelledby":"intro-explanation-title"});
-  card.innerHTML="<h2 id='intro-explanation-title'>Зачем это нужно Вам?</h2><p>Наша цель — помочь увидеть риски, с которыми Вы каждый день сталкиваетесь в цифровом мире, понять, как их снизить, и научиться защищать себя и своих близких.</p><details><summary>Подробнее</summary><h3>Почему это важно</h3><p>Потерянный телефон, ненадёжный пароль или звонок мошенника могут привести к потере доступа к аккаунтам, утечке личных данных и потере денег. Многие риски можно снизить с помощью простых настроек.</p><p><b>Главное — знать, на что сейчас обратить внимание!</b></p><h3>Что Вы получите</h3><p>Персональные рекомендации на основе Ваших ответов: какие риски выявлены, что сделать в первую очередь и как проверить результат.</p><p>Вы сможете выполнить рекомендации самостоятельно по нашей инструкции или воспользоваться помощью специалиста «Киберофис».</p><h3>Как отвечать</h3><p>Чем точнее Ваши ответы, тем полезнее будут наши рекомендации. Постарайтесь отвечать честно, как есть на самом деле. Если сомневаетесь — проверьте или выберите «Не знаю». Мы поможем разобраться.</p><p>Мы не запрашиваем пароли, коды подтверждения, данные банковских карт и документы.</p><p>Ответы сохраняются в этом браузере. Вы сами решаете, отправлять ли рекомендации или связываться с нами.</p><p><a href='video-call-safety.html'>Памятка: поддельные ссылки на видеозвонки</a></p></details>";
-  c.appendChild(card);
+  c.appendChild(document.getElementById("intro-explanation").content.cloneNode(true));
   var r=el("div",{class:"intro-action"});
   r.appendChild(el("button",{class:"btn",type:"button",onclick:function(){state.screen=has&&allAnswered()?"result":"q"; if(!has) state.idx=0; if(state.screen==="result"&&!state.auditId) state.auditId=createAuditId(); save();render();window.scrollTo(0,0);}},"Узнать риски"));
   c.appendChild(r);
@@ -367,7 +396,7 @@ function renderQ(){
   var meta=el("div",{class:"qmeta"},"<span>"+esc(THEMES[q.th])+"</span><span>Вопрос "+(state.idx+1)+" из "+s.length+"</span>");
   wrap.appendChild(meta);
   var pr=el("div",{class:"progress"}); var bar=el("i"); bar.style.width=Math.round(state.idx/s.length*100)+"%"; pr.appendChild(bar); wrap.appendChild(pr);
-  if(q.scenario) q.scenario.split("\n").forEach(function(paragraph){ wrap.appendChild(el("p",null,esc(paragraph))); });
+  if(q.scenario) wrap.appendChild(el("p",{class:"question-scene"},esc(q.scenario)));
   var question=q.text;
   if(q.id==="c1" && !inn("c0",[1])) question="Как дети пользуются Вашими устройствами и аккаунтами?";
   if(q.id==="c1" && !inn("c0",[0])) question="Как близкие пользуются Вашими устройствами и аккаунтами?";
@@ -609,6 +638,12 @@ function renderResult(){
     if(m.chain.length) rk.appendChild(el("div",{class:"chain"},m.chain.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")));
     rk.appendChild(el("h3",null,"Что сделать в первую очередь"));
     rk.appendChild(el("ol",{class:"first"},m.first.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")));
+    if(m.step==="pwd" && inn("b1",[0])){
+      rk.appendChild(el("p",{class:"risk-example small"},"<strong>Взлом через повторяющийся пароль.</strong> В 2023 году в часть аккаунтов 23andMe вошли с паролями, уже утёкшими из других сервисов. <a href='https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2025/06/23andme-fined-for-failing-to-protect-uk-users-genetic-data/' target='_blank' rel='noopener noreferrer' aria-label='Источник истории о взломе 23andMe'>Источник</a>"));
+    }
+    if(m.step==="recovery"){
+      rk.appendChild(el("p",{class:"risk-example small"},"<strong>Пример с потерянным телефоном.</strong> Новый телефон уже у Вас, а подтверждение входа приходит только на старый. Даже зная пароль, войти в почту не получается."));
+    }
     c.appendChild(rk);
   }
 
