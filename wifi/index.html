@@ -6,20 +6,89 @@
   <title>Опросник по домашнему Wi-Fi · Cyber Office</title>
   <link rel="stylesheet" href="../assets/settings.css">
   <style>
-    .hero{text-align:center;padding:clamp(24px,6vw,48px) 0 24px}
-    .hero p{max-width:40ch;margin:12px auto 0;text-wrap:pretty}
-    .hero .fine{margin-top:8px}
-    .copy-help{margin:0 0 12px}
-    .question{min-inline-size:0;margin:0 0 16px}
-    .question legend{font-weight:700;padding-inline:5px}
-    .options{display:grid;gap:4px;margin-block:6px 12px}
-    .options label{display:flex;align-items:center;gap:10px;min-height:44px}
-    .options input{flex:none;margin:0;inline-size:18px;block-size:18px;accent-color:#276f69}
-    .question p{margin:8px 0}
-    .question label:has(+ input),.question label:has(+ textarea){display:block;margin-top:10px}
-    input[type=text],textarea{display:block;width:100%;min-width:0;margin-top:6px}
-    textarea{font:inherit;padding:11px;border:1px solid #aab4b1;border-radius:9px;resize:vertical;background:Canvas;color:CanvasText}
-    #copy-status{min-height:1.5em}
+    :root {
+      --question-line: #cad8d3;
+      --subquestion-bg: #f0f6f3;
+      --answer-bg: #fff;
+      --answer-selected: #e2f0e9;
+      --answer-accent: #32745e;
+      --prep-bg: #e5f1eb;
+      --prep-accent: #276650;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --question-line: #425558;
+        --subquestion-bg: #192325;
+        --answer-bg: #263235;
+        --answer-selected: #24463e;
+        --answer-accent: #8bd1bb;
+        --prep-bg: #213d35;
+        --prep-accent: #90d8be;
+      }
+    }
+    .hero { text-align: center; padding: clamp(24px, 6vw, 48px) 0 28px; }
+    .hero p { max-width: 40ch; margin: 12px auto 0; text-wrap: pretty; }
+    .hero .fine { margin-top: 8px; }
+    .router-prep {
+      margin: 0 0 24px;
+      padding: clamp(16px, 3vw, 23px);
+      border-inline-start: 4px solid var(--prep-accent);
+      border-radius: 12px;
+      background: var(--prep-bg);
+    }
+    .router-prep h2 { margin: 0 0 6px; color: var(--prep-accent); font-size: 19px; line-height: 1.3; }
+    .router-prep p { margin: 0; font-size: 15px; }
+    .question {
+      min-inline-size: 0;
+      margin: 0 0 clamp(16px, 3vw, 24px);
+      padding: clamp(16px, 3vw, 24px);
+      border-color: var(--question-line);
+    }
+    .question legend {
+      float: left;
+      inline-size: 100%;
+      padding: 0;
+      margin: 0 0 16px;
+      font-size: clamp(18px, 3vw, 21px);
+      line-height: 1.3;
+      font-weight: 750;
+    }
+    .question legend + * { clear: left; }
+    .question p { margin: 8px 0; }
+    .question p:last-child { margin-bottom: 0; }
+    .subquestion {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--question-line);
+      border-radius: 11px;
+      background: var(--subquestion-bg);
+    }
+    .subquestion .subquestion-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      max-width: 100%;
+      padding: 7px 11px;
+      border: 1px solid var(--question-line);
+      border-radius: 9px;
+      background: var(--answer-bg);
+      cursor: pointer;
+    }
+    .options label:has(input:checked) {
+      border-color: var(--answer-accent);
+      background: var(--answer-selected);
+    }
+    .options input { flex: none; margin: 0; inline-size: 18px; block-size: 18px; accent-color: var(--answer-accent); }
+    .question label:has(+ input), .question label:has(+ textarea) { display: block; margin-top: 12px; font-weight: 600; }
+    .question legend + label { margin-top: 0; }
+    input[type=text], textarea { display: block; width: 100%; min-width: 0; margin-top: 6px; color: inherit; background: var(--answer-bg); border-color: var(--question-line); }
+    textarea { font: inherit; padding: 11px; border-width: 1px; border-style: solid; border-radius: 9px; resize: vertical; }
+    textarea:focus-visible { outline: 3px solid #648dcc; outline-offset: 3px; }
+    .copy-help { margin: 0 0 12px; }
+    #copy-status { min-height: 1.5em; }
   </style>
 </head>
 <body>
@@ -30,6 +99,10 @@
     <p>Расскажите о своей сети перед встречей со специалистом. Любой вопрос можно пропустить.</p>
     <p class="fine">Входить в настройки и присылать пароли или коды не нужно.</p>
   </section>
+  <aside class="router-prep" aria-labelledby="router-prep-title">
+    <h2 id="router-prep-title">Подготовьте к встрече пароль от панели роутера</h2>
+    <p>Если пароль не меняли, заводские данные для входа могут быть на наклейке или в инструкции. Оставьте пароль у себя и введите его самостоятельно во время настройки.</p>
+  </aside>
   <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
   <form id="wifi-form">
     <fieldset class="card question">
@@ -62,17 +135,21 @@
         <label><input type="checkbox" name="people" value="Гости"> Гости</label>
         <label><input type="checkbox" name="people" value="Помощники или другие люди"> Помощники или другие люди</label>
       </div>
-      <p id="guest-label">Если кто-то подключается кроме семьи, у них отдельная сеть?</p>
-      <div class="options" role="group" aria-labelledby="guest-label">
-        <label><input type="radio" name="guest" value="Да"> Да</label>
-        <label><input type="radio" name="guest" value="Нет, все в одной сети"> Нет, все в одной сети</label>
-        <label><input type="radio" name="guest" value="Не знаю"> Не знаю</label>
+      <div class="subquestion">
+        <p id="guest-label" class="subquestion-title">Если кто-то подключается кроме семьи, у них отдельная сеть?</p>
+        <div class="options" role="group" aria-labelledby="guest-label">
+          <label><input type="radio" name="guest" value="Да"> Да</label>
+          <label><input type="radio" name="guest" value="Нет, все в одной сети"> Нет, все в одной сети</label>
+          <label><input type="radio" name="guest" value="Не знаю"> Не знаю</label>
+        </div>
       </div>
-      <p id="guest-setup-label">Нужно ли настроить гостевой Wi-Fi?</p>
-      <div class="options" role="group" aria-labelledby="guest-setup-label">
-        <label><input type="radio" name="guestSetup" value="Да"> Да</label>
-        <label><input type="radio" name="guestSetup" value="Нет"> Нет</label>
-        <label><input type="radio" name="guestSetup" value="Не уверен(а)"> Не уверен(а)</label>
+      <div class="subquestion">
+        <p id="guest-setup-label" class="subquestion-title">Нужно ли настроить гостевой Wi-Fi?</p>
+        <div class="options" role="group" aria-labelledby="guest-setup-label">
+          <label><input type="radio" name="guestSetup" value="Да"> Да</label>
+          <label><input type="radio" name="guestSetup" value="Нет"> Нет</label>
+          <label><input type="radio" name="guestSetup" value="Не уверен(а)"> Не уверен(а)</label>
+        </div>
       </div>
     </fieldset>
 
@@ -115,7 +192,6 @@
         <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
         <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
       </div>
-      <p class="fine">Подготовьте к встрече пароль для входа в панель управления роутером. Если его не меняли, заводские данные для входа могут быть указаны на наклейке или в инструкции к роутеру. Пароль оставьте у себя и введите его самостоятельно во время настройки.</p>
     </fieldset>
 
     <fieldset class="card question">
