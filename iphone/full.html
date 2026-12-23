@@ -235,7 +235,7 @@ function on(sel, fn){ var n=app.querySelectorAll(sel); for(var i=0;i<n.length;i+
 
 function header(){
   return '<div class="brand"><span><b>CYBER OFFICE</b> · '+esc(DEVICE.title)+'</span>'+
-    (state.screen!=="sos" ? '<button id="toSos">Телефон пропал?</button>' : '')+'</div>';
+    '</div>';
 }
 function footer(){
   return '<footer>Мы никогда не просим пароли и коды. Настройки Вы выполняете самостоятельно. Прогресс этой инструкции хранится в браузере; обращение в Telegram передаёт данные выбранному сервису.<br>'+
@@ -331,7 +331,7 @@ var screens = {
       '<ol style="margin-top:14px" id="sosList">'+DEVICE.sos.map(function(x){return '<li>'+esc(fill(x))+'</li>';}).join("")+'</ol>'+
       '<p class="small muted">Пароль от Apple ID должен быть у Вас в голове или записан вне телефона – иначе шаг 1 не получится.</p>'+
       '<div class="stack"><button class="btn" id="png">Сохранить картинкой</button><button class="btn secondary" id="print">Распечатать памятку</button>'+
-      '<button class="btn warn" id="sosHelp">Телефон пропал? Помощь специалиста за донат</button></div></div>'+
+      '<button class="btn warn" id="sosHelp">Помощь специалиста за донат</button></div></div>'+
       '<button class="btn link" id="back">← Назад</button>';
   }
 };
