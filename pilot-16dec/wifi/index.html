@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Опросник по домашнему Wi-Fi · Cyber Office</title>
+  <link rel="stylesheet" href="../assets/settings.css">
+  <style>
+    :root {
+      --question-line: #cad8d3;
+      --subquestion-bg: #f0f6f3;
+      --answer-bg: #fff;
+      --answer-selected: #e2f0e9;
+      --answer-accent: #32745e;
+      --prep-bg: #e5f1eb;
+      --prep-accent: #276650;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --question-line: #425558;
+        --subquestion-bg: #192325;
+        --answer-bg: #263235;
+        --answer-selected: #24463e;
+        --answer-accent: #8bd1bb;
+        --prep-bg: #213d35;
+        --prep-accent: #90d8be;
+      }
+    }
+    .hero { text-align: center; padding: clamp(24px, 6vw, 48px) 0 28px; }
+    .hero p { max-width: 40ch; margin: 12px auto 0; text-wrap: pretty; }
+    .hero .fine { margin-top: 8px; }
+    .router-prep {
+      margin: 0 0 24px;
+      padding: clamp(16px, 3vw, 23px);
+      border-inline-start: 4px solid var(--prep-accent);
+      border-radius: 12px;
+      background: var(--prep-bg);
+    }
+    .router-prep h2 { margin: 0 0 6px; color: var(--prep-accent); font-size: 19px; line-height: 1.3; }
+    .router-prep p { margin: 0; font-size: 15px; }
+    .question {
+      min-inline-size: 0;
+      margin: 0 0 clamp(16px, 3vw, 24px);
+      padding: clamp(16px, 3vw, 24px);
+      border-color: var(--question-line);
+    }
+    .question legend {
+      float: left;
+      inline-size: 100%;
+      padding: 0;
+      margin: 0 0 16px;
+      font-size: clamp(18px, 3vw, 21px);
+      line-height: 1.3;
+      font-weight: 750;
+    }
+    .question legend + * { clear: left; }
+    .question p { margin: 8px 0; }
+    .question p:last-child { margin-bottom: 0; }
+    .subquestion {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--question-line);
+      border-radius: 11px;
+      background: var(--subquestion-bg);
+    }
+    .subquestion .subquestion-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      max-width: 100%;
+      padding: 7px 11px;
+      border: 1px solid var(--question-line);
+      border-radius: 9px;
+      background: var(--answer-bg);
+      cursor: pointer;
+    }
+    .options label:has(input:checked) {
+      border-color: var(--answer-accent);
+      background: var(--answer-selected);
+    }
+    .options input { flex: none; margin: 0; inline-size: 18px; block-size: 18px; accent-color: var(--answer-accent); }
+    .question label:has(+ input), .question label:has(+ textarea) { display: block; margin-top: 12px; font-weight: 600; }
+    .question legend + label { margin-top: 0; }
+    input[type=text], textarea { display: block; width: 100%; min-width: 0; margin-top: 6px; color: inherit; background: var(--answer-bg); border-color: var(--question-line); }
+    textarea { font: inherit; padding: 11px; border-width: 1px; border-style: solid; border-radius: 9px; resize: vertical; }
+    textarea:focus-visible { outline: 3px solid #648dcc; outline-offset: 3px; }
+    .copy-help { margin: 0 0 12px; }
+    #copy-status { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+<main>
+  <header><a href="../">← К экспресс-аудиту</a></header>
+  <section class="hero">
+    <h1>Домашний Wi-Fi</h1>
+    <p>Расскажите о своей сети перед встречей со специалистом. Любой вопрос можно пропустить.</p>
+    <p class="fine">Входить в настройки и присылать пароли или коды не нужно.</p>
+  </section>
+  <aside class="router-prep" aria-labelledby="router-prep-title">
+    <h2 id="router-prep-title">Подготовьте к встрече пароль от панели роутера</h2>
+    <p>Если пароль не меняли, заводские данные для входа могут быть на наклейке или в инструкции. Оставьте пароль у себя и введите его самостоятельно во время настройки.</p>
+  </aside>
+  <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
+  <form id="wifi-form">
+    <fieldset class="card question">
+      <legend>1. Какой у Вас роутер?</legend>
+      <label for="model">Модель, если знаете</label>
+      <input id="model" name="model" type="text" maxlength="100">
+      <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера, закрыв пароли и QR-коды.</p>
+      <div class="options" role="group" aria-label="Откуда роутер">
+        <label><input type="radio" name="source" value="Установил провайдер"> Установил провайдер</label>
+        <label><input type="radio" name="source" value="Купили сами"> Купили сами</label>
+        <label><input type="radio" name="source" value="Не знаю"> Не знаю</label>
+      </div>
+      <label for="provider">Название провайдера, если он выдал роутер</label>
+      <input id="provider" name="provider" type="text" maxlength="100">
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>2. Есть ли дополнительные точки Wi-Fi?</legend>
+      <div class="options">
+        <label><input type="radio" name="points" value="Один роутер"> Один роутер</label>
+        <label><input type="radio" name="points" value="Есть ещё роутер или усилитель"> Есть ещё роутер или усилитель</label>
+        <label><input type="radio" name="points" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>3. Кто пользуется Wi-Fi?</legend>
+      <div class="options" role="group" aria-label="Пользователи Wi-Fi">
+        <label><input type="checkbox" name="people" value="Семья"> Семья</label>
+        <label><input type="checkbox" name="people" value="Гости"> Гости</label>
+        <label><input type="checkbox" name="people" value="Помощники или другие люди"> Помощники или другие люди</label>
+      </div>
+      <div class="subquestion">
+        <p id="guest-label" class="subquestion-title">Если кто-то подключается кроме семьи, у них отдельная сеть?</p>
+        <div class="options" role="group" aria-labelledby="guest-label">
+          <label><input type="radio" name="guest" value="Да"> Да</label>
+          <label><input type="radio" name="guest" value="Нет, все в одной сети"> Нет, все в одной сети</label>
+          <label><input type="radio" name="guest" value="Не знаю"> Не знаю</label>
+        </div>
+      </div>
+      <div class="subquestion">
+        <p id="guest-setup-label" class="subquestion-title">Нужно ли настроить гостевой Wi-Fi?</p>
+        <div class="options" role="group" aria-labelledby="guest-setup-label">
+          <label><input type="radio" name="guestSetup" value="Да"> Да</label>
+          <label><input type="radio" name="guestSetup" value="Нет"> Нет</label>
+          <label><input type="radio" name="guestSetup" value="Не уверен(а)"> Не уверен(а)</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>4. Какие устройства подключены?</legend>
+      <div class="options">
+        <label><input type="checkbox" name="devices" value="Телефоны и компьютеры"> Телефоны и компьютеры</label>
+        <label><input type="checkbox" name="devices" value="Рабочая техника"> Рабочая техника</label>
+        <label><input type="checkbox" name="devices" value="Телевизоры или приставки"> Телевизоры или приставки</label>
+        <label><input type="checkbox" name="devices" value="Камеры или видеодомофон"> Камеры или видеодомофон</label>
+        <label><input type="checkbox" name="devices" value="Умный дом"> Умный дом</label>
+      </div>
+      <label for="other-devices">Другие устройства</label>
+      <input id="other-devices" name="otherDevices" type="text" maxlength="160">
+      <label for="remote">К каким устройствам нужен доступ вне дома?</label>
+      <input id="remote" name="remote" type="text" maxlength="160" placeholder="Например, к камере">
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>5. Что важно сохранить при настройке?</legend>
+      <label for="important">Например, рабочую связь или управление умным домом</label>
+      <textarea id="important" name="important" rows="2" maxlength="400"></textarea>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>6. Меняли ли Вы пароль от Wi-Fi после установки?</legend>
+      <div class="options">
+        <label><input type="radio" name="passwordChanged" value="Да"> Да</label>
+        <label><input type="radio" name="passwordChanged" value="Нет"> Нет</label>
+        <label><input type="radio" name="passwordChanged" value="Не знаю"> Не знаю</label>
+        <label><input type="radio" name="passwordChanged" value="Для подключения пароль не требуется"> Для подключения пароль не требуется</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>7. Кто меняет настройки роутера?</legend>
+      <div class="options" role="group" aria-label="Кто меняет настройки">
+        <label><input type="radio" name="admin" value="Я или кто-то из близких"> Я или кто-то из близких</label>
+        <label><input type="radio" name="admin" value="Провайдер"> Провайдер</label>
+        <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
+        <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>8. Почему хотите проверить сеть?</legend>
+      <div class="options">
+        <label><input type="checkbox" name="reason" value="Хочу проверить заранее"> Хочу проверить заранее</label>
+        <label><input type="checkbox" name="reason" value="Бывают перебои"> Бывают перебои</label>
+        <label><input type="checkbox" name="reason" value="Заметили незнакомое устройство"> Заметили незнакомое устройство</label>
+      </div>
+      <label for="details">Если есть проблема, когда и где она возникает?</label>
+      <textarea id="details" name="details" rows="2" maxlength="400"></textarea>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>9. Когда удобнее проверить сеть?</legend>
+      <label for="window">Если потребуется перезапуск, когда допустим короткий перерыв в Wi-Fi?</label>
+      <input id="window" name="timeWindow" type="text" maxlength="160">
+    </fieldset>
+
+    <p class="copy-help muted">Скопируйте ответы и вставьте их в чат со специалистом.</p>
+    <button type="button" id="copy-answers" hidden>Скопировать ответы</button>
+    <p id="copy-status" role="status" class="muted"></p>
+    <div id="copy-fallback" hidden>
+      <label for="answer-summary">Готовые ответы</label>
+      <textarea id="answer-summary" rows="8" readonly></textarea>
+    </div>
+  </form>
+</main>
+<script>
+  const form = document.getElementById("wifi-form");
+  const copyButton = document.getElementById("copy-answers");
+  const status = document.getElementById("copy-status");
+  const fallback = document.getElementById("copy-fallback");
+  const summary = document.getElementById("answer-summary");
+
+  form.addEventListener("submit", event => event.preventDefault());
+  copyButton.hidden = false;
+  form.addEventListener("input", () => {
+    status.textContent = "";
+    fallback.hidden = true;
+  });
+
+  copyButton.addEventListener("click", async () => {
+    const answers = new FormData(form);
+    const value = name => answers.getAll(name)
+      .map(answer => answer.trim().replace(/\s+/g, " "))
+      .filter(Boolean)
+      .join(", ");
+    const detail = (label, name) => value(name) ? label + ": " + value(name) : "";
+    const combine = (...parts) => parts.filter(Boolean).join("; ");
+    const rows = [
+      ["Роутер", combine(value("model"), value("source"), detail("Провайдер", "provider"))],
+      ["Дополнительные точки Wi-Fi", value("points")],
+      ["Кто пользуется Wi-Fi", combine(value("people"), detail("Отдельная сеть", "guest"), detail("Нужна настройка гостевого Wi-Fi", "guestSetup"))],
+      ["Подключённые устройства", combine(value("devices"), detail("Другие", "otherDevices"), detail("Доступ вне дома", "remote"))],
+      ["Что важно сохранить", value("important")],
+      ["Меняли пароль Wi-Fi", value("passwordChanged")],
+      ["Кто меняет настройки", value("admin")],
+      ["Причина проверки", combine(value("reason"), value("details"))],
+      ["Удобное время проверки", value("timeWindow")]
+    ];
+    const lines = rows.map(([label, answer], index) =>
+      answer ? (index + 1) + ". " + label + " — " + answer : ""
+    ).filter(Boolean);
+
+    if (!lines.length) {
+      status.textContent = "Ответьте хотя бы на один вопрос.";
+      return;
+    }
+
+    const text = ["Опросник по домашнему Wi-Fi · Cyber Office", ...lines].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      fallback.hidden = true;
+      status.textContent = "Ответы скопированы. Вставьте их в чат со специалистом.";
+    } catch {
+      summary.value = text;
+      fallback.hidden = false;
+      summary.focus();
+      summary.select();
+      status.textContent = "Скопируйте готовый текст из поля ниже.";
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ru">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Экспресс-аудит цифровой безопасности · Cyber Office</title>
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#efede7; --ink:#1d2329; --muted:#5d6670; --line:#dcd9d1;
+  --accent:#1f5f5b; --accent-ink:#ffffff; --accent-soft:#e2efed;
+  --crit:#a3312a; --crit-soft:#f8e6e3; --warn:#8a5a12; --warn-soft:#f6ecd9; --ok:#2f6b3a; --ok-soft:#e4f0e5; --na:#6b7280;
+  --sel:#2c3e50; --sel-soft:#e9edf1;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181b; --surface:#1c2226; --surface-2:#242b30; --ink:#e8e6e1; --muted:#9aa4ad; --line:#323a40;
+    --accent:#5fb3ab; --accent-ink:#0f1a19; --accent-soft:#1f3433;
+    --crit:#f08a80; --crit-soft:#3a2321; --warn:#e2b36a; --warn-soft:#352b1b; --ok:#8cc796; --ok-soft:#1f3123; --na:#9aa4ad;
+    --sel:#c9d6e2; --sel-soft:#26313a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181b; --surface:#1c2226; --surface-2:#242b30; --ink:#e8e6e1; --muted:#9aa4ad; --line:#323a40;
+  --accent:#5fb3ab; --accent-ink:#0f1a19; --accent-soft:#1f3433;
+  --crit:#f08a80; --crit-soft:#3a2321; --warn:#e2b36a; --warn-soft:#352b1b; --ok:#8cc796; --ok-soft:#1f3123; --na:#9aa4ad;
+  --sel:#c9d6e2; --sel-soft:#26313a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 18px 48px}
+.brand{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);letter-spacing:.02em;margin-bottom:18px}
+.brand b{color:var(--accent);font-weight:700;letter-spacing:.04em}
+h1{font-size:26px;line-height:1.2;margin:0 0 12px;font-weight:700}
+h2{font-size:20px;line-height:1.3;margin:0 0 10px;font-weight:700}
+h3{font-size:16px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:13px 18px;font:inherit;font-weight:600;cursor:pointer;min-height:48px}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.link{background:none;border:none;color:var(--muted);padding:8px 0;min-height:auto;font-weight:500;text-decoration:underline}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1 1 auto}
+.progress{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.qtext{font-size:20px;line-height:1.35;font-weight:650;margin:4px 0 6px}
+.opts{display:grid;gap:10px;margin:16px 0 20px}
+.opt{appearance:none;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:flex-start;min-height:52px}
+.opt .mark{flex:0 0 20px;height:20px;border:2px solid var(--line);border-radius:50%;margin-top:2px}
+.opt.multi .mark{border-radius:5px}
+.opt[aria-pressed="true"]{border-color:var(--sel);background:var(--sel-soft)}
+.opt[aria-pressed="true"] .mark{border-color:var(--sel);background:var(--sel);box-shadow:inset 0 0 0 3px var(--sel-soft)}
+.verdict{border-radius:14px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--line)}
+.verdict.crit{background:var(--crit-soft);border-color:var(--crit)}
+.verdict.warn{background:var(--warn-soft);border-color:var(--warn)}
+.verdict.ok{background:var(--ok-soft);border-color:var(--ok)}
+.verdict .lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.verdict.crit .lbl{color:var(--crit)} .verdict.warn .lbl{color:var(--warn)} .verdict.ok .lbl{color:var(--ok)}
+.risk{border:2px solid var(--crit);border-radius:14px;padding:18px;background:var(--surface);margin-bottom:14px}
+.risk.l4{border-color:var(--warn)}
+.risk .k{font-size:13px;font-weight:700;color:var(--crit);margin-bottom:6px}
+.risk.l4 .k{color:var(--warn)}
+.risk .t{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:12px}
+.chain{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.chain span{background:var(--surface-2);border-radius:9px;padding:7px 11px;font-size:14px;position:relative}
+.chain span+span::before{content:"↓";position:absolute;left:-2px;top:-17px;color:var(--muted);font-size:13px}
+.chain span{margin-left:14px}
+.chain span:last-child{background:var(--crit-soft);color:var(--crit);font-weight:600}
+.risk.l4 .chain span:last-child{background:var(--warn-soft);color:var(--warn)}
+ol.first{margin:0;padding-left:20px} ol.first li{margin-bottom:4px}
+.step{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin-bottom:12px}
+.help-select{display:grid;place-items:center;flex:none;min-width:36px;min-height:36px;cursor:pointer}.help-select input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.step .head{display:flex;gap:10px;align-items:flex-start}
+.step .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.step .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.step .acts .btn{padding:9px 12px;min-height:42px;font-size:14px;flex:1 1 auto}
+.step .acts .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.instr{margin-top:12px;padding:12px 14px;background:var(--surface-2);border-radius:10px;font-size:15px}
+.instr ol{margin:6px 0 8px;padding-left:20px} .instr li{margin-bottom:6px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.instr .btn.guide{display:flex;width:100%;margin:0 0 12px;text-decoration:none;justify-content:center;align-items:center}
+.instr .chk{font-size:14px;color:var(--muted);margin:0}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.chip.c5{background:var(--crit-soft);color:var(--crit)}
+.chip.c4,.chip.cN{background:var(--warn-soft);color:var(--warn)}
+.chip.c3{background:var(--warn-soft);color:var(--warn)}
+.chip.cZ{background:var(--ok-soft);color:var(--ok)}
+.chip.cX{background:var(--surface-2);color:var(--na)}
+.map .theme{margin:14px 0 6px;font-weight:700}
+.map .item{padding:10px 0;border-top:1px solid var(--line)}
+.map .item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.map .item .why{font-size:14px;color:var(--muted);margin-top:4px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--surface-2);border-radius:10px;padding:10px 12px;word-break:break-word;margin:8px 0 10px;user-select:all}
+.note{font-size:13px;color:var(--muted)}
+.deep{border:2px solid var(--accent);background:var(--accent-soft)}
+.deep .k{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.topics span{font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.hidden{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (min-width:600px){ .wrap{padding-top:36px} h1{font-size:30px} }
+.brand{flex-wrap:wrap;gap:8px}.emergency-link{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}.acts .btn{text-align:center;text-decoration:none}
+a.btn{text-decoration:none;text-align:center}.contact-choice{display:flex;align-items:flex-start;gap:8px;margin:16px 0}.contact-choice input{margin-top:4px}.btn[hidden]{display:none}.map .item .top:not(:first-child){margin-top:8px}
+.contact-form{margin-top:16px}.contact-form fieldset{border:0;padding:0;margin:0;min-inline-size:0}.contact-form legend,.contact-field label{font-weight:700}.contact-options{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}.contact-options label{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer}.contact-field label{display:block;margin-bottom:6px}.contact-field input{width:100%;max-width:100%;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.intro h1{font-size:clamp(29px,6.6vw,43px);line-height:1.09;letter-spacing:-.03em;margin:19px 0}
+.intro .k{font-weight:bold;font-size:13px;color:var(--accent);letter-spacing:.13em}
+.intro .notice{border-top:1px solid var(--line);margin:23px 0 0;padding-top:20px;display:flex;align-items:flex-start;gap:12px}
+.notice svg{flex:none;color:var(--crit)}
+.notice strong{color:var(--crit)}
+.intro .btn{width:100%;margin:12px 0}
+.qmeta{gap:12px;align-items:center}
+.qmeta span:last-child{white-space:nowrap}
+.lesson{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px 0;background:var(--surface)}
+.lesson summary{cursor:pointer;color:var(--accent);font-weight:600}
+.lesson video{width:100%;aspect-ratio:8/5;border-radius:12px;background:#0c3334;margin-top:12px}
+.lesson ol,.instr ol{padding-left:22px}
+.lesson li,.instr li{margin-bottom:8px}
+.step h3,.step .head{overflow-wrap:anywhere}
+button,a,summary{touch-action:manipulation}
+
+.question-scene,.risk-example{padding:10px 12px;border-inline-start:3px solid var(--accent);border-radius:6px;background:var(--accent-soft)}
+.risk-example{margin:12px 0 0}
+
+.map summary{cursor:pointer;font-weight:700;font-size:18px}.protection{display:flex;align-items:center;gap:16px}.protection p{margin:6px 0 0}.protection .risk-flag{color:var(--crit)}.score-ring{--ring:var(--ok);flex:none;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--surface) 82%,transparent 84%),conic-gradient(var(--ring) var(--score),var(--line) 0);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2}.crit .score-ring{--ring:var(--crit)}.warn .score-ring{--ring:var(--warn)}.score-ring strong{font-size:28px}.score-ring span{font-size:12px}@media(max-width:360px){.score-ring{width:74px}.protection{gap:10px;padding-inline:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <main id="app" aria-live="polite"><section class="card"><h1>Экспресс-аудит цифровой безопасности</h1><p>Опросник загружается…</p><p class="muted">Если вопросы не появились, откройте сайт по HTTPS в обычной вкладке браузера. Просмотрщик HTML-файлов может блокировать JavaScript.</p></section></main>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== Настройки теста ===== */
+var HELP_URL = "https://t.me/Cyberoffice_help";           // ссылка на канал помощи Cyber Office (мессенджер, почта mailto: или сайт); пусто = канал ещё не подключён
+var STORE = "co-express-v4";
+
+/* ===== Вопросы ===== */
+var THEMES={A:"Безопасность цифровых устройств",C:"Цифровая безопасность семьи",B:"Безопасные пароли, почта и мессенджеры",D:"Безопасная Wi-Fi сеть"};
+function question(id,th,text,hint,options,exclusive,conflicts){
+  return {id:id,th:th,text:text,hint:hint,single:id==="wifi",conflicts:conflicts||[],
+    opts:options.map(function(t,i){return {t:t,excl:exclusive.includes(i)};})};
+}
+var Q=[
+ question("a0","A","Какими телефонами Вы пользуетесь?",
+  "Подберём подсказки для Ваших устройств. Модель и серийный номер вводить не нужно.",
+  ["iPhone","Samsung","Другой Android","Не знаю"],[3]),
+ question("c0","C","Кто, кроме Вас, может пользоваться Вашими устройствами?",
+  "Даже на минуту передав разблокированный телефон, можно случайно открыть доступ к почте, переписке и покупкам.",
+  ["Дети","Родные, друзья и коллеги","Помощники по дому или работе","Только я","Не знаю"],[3,4]),
+ question("c1","C","Как дети, близкие или помощники пользуются Вашими устройствами и аккаунтами?",
+  "Отдельный профиль помогает разделить личные данные. Блокировка одного приложения защищает только его.",
+  ["Пользуются моим телефоном или компьютером без ограничений.",
+   "Для доступа к важным приложениям я установил отдельную блокировку.",
+   "Пользуются отдельным профилем, например детским, без доступа к моим данным.",
+   "Не пользуются моими устройствами и аккаунтами.","Не знаю"],[3,4]),
+ question("find","A","Телефон потерялся или его украли. Что Вы уже сделали, чтобы его можно было найти, заблокировать и защитить личные данные?",
+  "Поиск нужно настроить заранее. Возможности зависят от модели и версии системы.",
+  ["Включил поиск телефона.","Проверил, что могу удалённо заблокировать телефон с другого устройства.",
+   "Включил автоматическую блокировку при обнаружении кражи на поддерживаемом устройстве.",
+   "Знаю, как удалённо стереть данные, если телефон не удастся вернуть.","Пока ничего из перечисленного.","Не знаю."],[4,5]),
+ question("pwd","B","Как Вы заботитесь о безопасности своих паролей?",
+  "Если один пароль станет известен посторонним, его могут попробовать и на других сайтах.",
+  ["Использую одинаковые или похожие пароли на разных сайтах.","Записываю некоторые пароли в обычных заметках или файлах.",
+   "Использую менеджер паролей - функцию телефона или приложение, которое создаёт и запоминает надёжные пароли.",
+   "Проверяю пароли на утечки и повторения.","Ничего из перечисленного.","Не знаю."],[4,5]),
+ question("mail","B","Как Вы защищаете свою основную почту?",
+  "Через почту можно восстановить доступ к другим аккаунтам. Важно сохранить вход, даже если телефон потеряется.",
+  ["Включил дополнительное подтверждение входа по коду, в приложении или через уведомление.",
+   "Проверяю устройства, на которых открыта почта, и отключаю незнакомые.","Настроил резервный способ восстановления почты на случай потери телефона.",
+   "Для входа использую только пароль.","Не знаю."],[4],[[0,3]]),
+ question("tg","B","Что Вы уже настроили для защиты своих мессенджеров?",
+  "В Telegram, WhatsApp и MAX настройки различаются. Отметьте только то, что есть в Ваших приложениях.",
+  ["Включил дополнительный пароль для входа, например облачный пароль в Telegram.",
+   "Проверяю, на каких устройствах открыт аккаунт, и отключаю незнакомые.",
+   "Ограничил, кто может добавлять меня в группы и звонить мне.","Настроил отдельную блокировку мессенджера кодом или отпечатком пальца.",
+   "Пока ничего из перечисленного.","Не знаю.","Не пользуюсь мессенджерами."],[4,5,6]),
+ question("call","C","Как Вы проверяете просьбы срочно перевести деньги от имени близких?",
+  "Голос можно подделать, а сообщение может прийти со взломанного аккаунта.",
+  ["У нас с близкими есть секретное слово для подтверждения личности.",
+   "Сам перезваниваю по сохранённому номеру или связываюсь другим проверенным способом.",
+   "Полагаюсь на знакомый голос или номер звонящего.","Мы не договаривались, как проверять такие просьбы.","Не знаю."],[4],[[0,3]]),
+ question("publicNet","D","Что Вы уже сделали для защиты своих данных при использовании общественного Wi-Fi?",
+  "В кафе, аэропортах и гостиницах легко перепутать сеть с похожим названием.",
+  ["Включил автоматическую защиту Samsung «Защищённый Wi-Fi», если она доступна.",
+   "Использую надёжный VPN для дополнительной защиты соединения.","Отключил автоматическое подключение к открытым сетям Wi-Fi.",
+   "Для банковских операций и других важных действий использую мобильный интернет.","Ничего из перечисленного не делаю.","Не знаю.","Не пользуюсь общественным Wi-Fi."],[4,5,6]),
+ question("wifi","D","Как у Вас дома организован доступ к Wi-Fi?",
+  "Если гости подключены к Вашей сети, им могут быть видны домашние устройства. Отдельная сеть с ограничением доступа помогает их изолировать.",
+  ["Для гостей настроена отдельная сеть Wi-Fi с ограниченным доступом к домашним устройствам.",
+   "К Wi-Fi подключаются только домашние, сеть защищена паролем.","Гости пользуются той же сетью Wi-Fi, что и мы.",
+   "Wi-Fi без пароля, подключиться может любой.","Другое / Не знаю.","У меня нет домашнего Wi-Fi."],[])
+];
+var QI=Object.fromEntries(Q.map(function(q){return [q.id,q];}));
+QI.a0.opts.forEach(function(o,i){o.v=["ios","samsung","android","unknown"][i];});
+var LESSONS={
+  "a0": [
+    "Модель телефона",
+    "На iPhone откройте «Настройки», затем «Основные» и «Об этом устройстве».",
+    "На Android найдите в настройках «О телефоне». На Galaxy откройте также «Сведения о ПО».",
+    "Запомните модель и версию системы. Присылать фото экрана или серийный номер не нужно."
+  ],
+  "c0": [
+    "Телефон на минуту",
+    "Представьте, что Вы даёте телефон для звонка. Что ещё сможет открыть человек?",
+    "Заблокируйте личные приложения, если они это позволяют. Скройте текст уведомлений.",
+    "Сами проверьте, что при открытии почты или чата снова запрашивается вход."
+  ],
+  "c1": [
+    "Отдельный доступ",
+    "На Android найдите в настройках раздел «Пользователи». Если есть режим гостя, включите его.",
+    "Если профилей нет, найдите блокировку внутри нужного приложения. На Galaxy проверьте «Папку Knox».",
+    "Проверьте доступ из гостевого режима. Личные файлы и открытые чаты не должны быть видны."
+  ],
+  "find": [
+    "Если телефон исчезнет",
+    "На iPhone откройте настройки своего имени и «Локатор». На Android ищите «Поиск устройства».",
+    "Убедитесь, что поиск включён. С другого своего устройства откройте сервис поиска этого аккаунта.",
+    "Найдите свой телефон в списке. Достаточно увидеть доступные действия. Не включайте стирание."
+  ],
+  "pwd": [
+    "Один сайт, один пароль",
+    "На iPhone найдите «Пароли». На Android в настройках найдите «Менеджер паролей Google».",
+    "Проверьте способы восстановления. Откройте знакомый сайт и при смене пароля примите уникальный вариант.",
+    "Сохраните его в менеджере. Проверьте автозаполнение на верном сайте, сохранив текущий вход."
+  ],
+  "mail": [
+    "Почта без телефона",
+    "Откройте безопасность своей почты. Найдите способы восстановления доступа.",
+    "Убедитесь, что есть вариант, доступный без телефона. Например, другая защищённая почта.",
+    "Проверьте доступ к запасной почте. До этого не выходите из аккаунта и не удаляйте старый способ."
+  ],
+  "tg": [
+    "Кто читает мои чаты",
+    "Откройте настройки мессенджера. Найдите «Устройства» или «Связанные устройства».",
+    "Сравните список со своими телефонами и компьютерами. Дата последнего входа поможет вспомнить устройство.",
+    "Убедитесь, что сможете войти снова. Завершите чужой сеанс и проверьте список повторно."
+  ],
+  "call": [
+    "Срочно нужны деньги?",
+    "Знакомый голос просит о переводе. Сделайте паузу и завершите разговор.",
+    "Откройте свои контакты и сами наберите близкого. Не звоните по номеру из сообщения.",
+    "Сверьте просьбу. Если дозвониться не удалось, отложите перевод до подтверждения."
+  ],
+  "publicNet": [
+    "Wi-Fi в поездке",
+    "Откройте настройки Wi-Fi. Выберите сохранённую сеть кафе или гостиницы.",
+    "Отключите автоподключение или забудьте эту сеть. Для важных операций выберите мобильную связь.",
+    "Перед входом в банк убедитесь, что телефон отключён от общественного Wi-Fi."
+  ],
+  "wifi": [
+    "Интернет для гостей",
+    "Уточните, кто управляет роутером. Если это провайдер, спросите его о гостевой сети.",
+    "В настройках гостевой сети задайте отдельный пароль и запретите доступ к домашним устройствам.",
+    "На своём втором устройстве проверьте интернет в гостевой сети. Убедитесь, что доступ к локальной сети закрыт."
+  ]
+}
+;
+
+
+/* ===== Шаги плана ===== */
+var GUIDES={
+ ios:{url:"iphone/index.html",name:"iPhone"},
+ samsung:{url:"samsung/index.html",name:"Samsung"}
+};
+function step(title,why,all,check){
+ return {title:title,why:why,all:all,check:check};
+}
+var STEPS={
+ c1:step("Ограничить общий доступ","Человек, которому нужен один звонок, может открыть личную почту.",
+ ["Если устройство передаёте ребёнку, проверьте ограничения покупок. Для временного доступа поищите гостевой режим в настройках пользователей.",
+  "Если отдельного профиля нет, закройте личные приложения и скройте текст уведомлений. Включите блокировку внутри приложения, где она есть.",
+  "На совместимых Galaxy для отдельных файлов найдите «Папка Knox». Защищены только помещённые туда данные."],
+ "Самостоятельно попробуйте открыть личное приложение из гостевого режима. Убедитесь, что переписка и уведомления скрыты."),
+ find:step("Проверить поиск потерянного телефона","Без доступа к сервису поиска с другого устройства телефон будет труднее найти.",
+ ["Проверьте, сможете ли войти в свой аккаунт без этого телефона. На другом своём устройстве откройте сервис поиска.",
+  "Найдите телефон и посмотрите, где находится блокировка. На совместимом Android в настройках найдите «Защита от кражи».",
+  "Узнайте, что произойдёт при стирании данных. Не запускайте стирание или блокировку для проверки."],
+ "Телефон виден в списке, Вы знаете, как открыть управление без него."),
+ pwd:step("Настроить менеджер паролей","Уникальный пароль для каждого сайта ограничивает последствия утечки.",
+ ["Сначала убедитесь, что у Вас есть доступ к восстановлению аккаунта. Если уже пользуетесь другим менеджером, откройте его.",
+  "Посмотрите предупреждения о повторах и утечках. На одном знакомом сайте перейдите к смене пароля, выберите предложенный уникальный пароль и сохраните его в менеджере.",
+  "Проверьте автозаполнение на правильном сайте, оставив текущий сеанс открытым. Удаляйте старую запись из заметок только после успешной проверки."],
+ "Менеджер предлагает новую запись на нужном сайте, вход работает. Никому не показывайте содержимое хранилища."),
+ mail:step("Сохранить доступ к почте","Без запасного входа потеря телефона может лишить Вас и доступа к другим сервисам.",
+ ["В безопасности почты откройте способы восстановления. Проверьте запасной способ, доступный без телефона, например другую защищённую почту.",
+  "Убедитесь, что можете им воспользоваться. Если нет, остановитесь, не выходите из аккаунта и не удаляйте старый способ.",
+  "Проверьте дополнительное подтверждение входа и список устройств. Отключите чужие сеансы только когда уверены, что сохраните доступ."],
+ "Запасной способ доступен без телефона, устройства Вам знакомы. Коды остаются у Вас."),
+ tg:step("Проверить входы в мессенджер","Открытый сеанс на чужом компьютере может дать доступ к переписке.",
+ ["В настройках откройте «Устройства» или «Связанные устройства». Сверьте сеансы и после проверки возможности входа отключите чужие.",
+  "В разделе конфиденциальности проверьте дополнительный пароль и его восстановление, блокировку приложения, доступ к звонкам и группам.",
+  "Если пункта нет, выберите доступные ограничения. Отдельный код приложения и пароль входа в аккаунт выполняют разные задачи."],
+ "Все открытые сеансы знакомы. Если Вы включили блокировку, при повторном открытии чат закрыт до подтверждения."),
+ call:step("Договориться о проверке переводов","Знакомого голоса недостаточно для подтверждения просьбы.",
+ ["Завершите разговор и сами перезвоните по сохранённому номеру. Не используйте контакты, присланные вместе с просьбой.",
+  "Заранее договоритесь о запасном способе связи. Секретное слово может помочь, но не заменяет звонок."],
+ "Обсудите вымышленную просьбу без перевода денег. Если связь подтвердить не удалось, перевод откладывается."),
+ publicNet:step("Проверить подключения вне дома","Телефон может подключиться к знакомой сети автоматически.",
+ ["В списке Wi-Fi откройте сохранённую сеть кафе. Отключите автоматическое подключение или забудьте её.",
+  "Для важных операций отключитесь от общественной сети и проверьте мобильную связь. Даже с VPN проверяйте адрес сайта."],
+ "Телефон не подключается к этой сети без Вашего выбора."),
+ wifi:step("Проверить домашний Wi-Fi","В общей сети гостям могут быть доступны домашние устройства.",
+ ["Уточните, кто настраивает роутер. Если доступ у провайдера, запросите помощь с гостевой сетью. Это может занять отдельную сессию.",
+  "Проверьте наличие пароля и режима WPA2 или WPA3. До изменений убедитесь, что сможете подключиться снова. Не сбрасывайте роутер.",
+  "Для гостей создайте отдельную сеть со своим паролем и запретите доступ к локальной сети. Если такой настройки нет, уточните возможности у провайдера."],
+ "На втором устройстве в гостевой сети работает интернет, доступ к домашней сети отключён в настройках роутера.")
+};
+STEPS.find.ios=["В настройках iPhone нажмите своё имя, откройте «Локатор», затем «Найти iPhone» и проверьте переключатель."];
+STEPS.find.android=STEPS.find.samsung=["В настройках Android найдите «Поиск устройства» или Find Hub и проверьте аккаунт и доступность поиска."];
+STEPS.pwd.ios=["На iOS 18 и новее откройте приложение «Пароли». На iOS 17 и более ранних версиях откройте «Настройки» и выберите «Пароли»."];
+STEPS.pwd.android=STEPS.pwd.samsung=["В поиске по настройкам введите «Менеджер паролей Google». Ещё один путь в Chrome - меню, «Настройки», «Менеджер паролей Google»."];
+
+function A(id){ var a=state.ans[id]; return (a===undefined||a===null)?null:a; }
+function selected(id){
+  var a=A(id);
+  return Array.isArray(a) ? a : a===null ? [] : [a];
+}
+function inn(id,indices){ return selected(id).some(function(index){ return indices.indexOf(index)>=0; }); }
+
+/* ===== Состояние ===== */
+function emptyState(){ return {ans:{},idx:0,screen:"intro",open:{},checked:{},auditId:null}; }
+var state=emptyState();
+function load(){
+  try{
+    var old=JSON.parse(localStorage.getItem("pilot16-"+STORE));
+    if(!old || !old.ans || !["intro","q","result"].includes(old.screen)) return;
+    Q.forEach(function(q){
+      if(Array.isArray(old.ans[q.id])) old.ans[q.id].forEach(function(i){
+        if(Number.isInteger(i) && q.opts[i] && visible(q.id,i) && !inn(q.id,[i])) choose(q,i);
+      });
+    });
+    cleanup();
+    Object.keys(STEPS).forEach(function(k){
+      if(old.checked && old.checked[k]===true)state.checked[k]=true;
+    });
+    if(Number.isInteger(old.idx)) state.idx=old.idx;
+    state.screen=old.screen==="result"&&!allAnswered()?"q":old.screen;
+    if(/^CO-[A-F0-9]{16}$/.test(old.auditId)) state.auditId=old.auditId;
+    if(state.screen==="result"&&!state.auditId) state.auditId=createAuditId();
+  }catch(e){state=emptyState();}
+}
+function save(){ try{ localStorage.setItem("pilot16-"+STORE, JSON.stringify(state)); }catch(e){} }
+function seq(){
+  return Q.filter(function(q){return q.id!=="c1"||!inn("c0",[3]);});
+}
+function visible(id,i){
+  if(id==="publicNet" && i===0) return inn("a0",[1]);
+  if(id==="find" && i===2) return inn("a0",[1,2]);
+  return true;
+}
+function choose(q,i){
+  var current=selected(q.id);
+  if(q.single){state.ans[q.id]=[i];return;}
+  if(current.includes(i)){state.ans[q.id]=current.filter(x=>x!==i);return;}
+  if(q.opts[i].excl){state.ans[q.id]=[i];return;}
+  state.ans[q.id]=current.filter(x=>!q.opts[x].excl && !q.conflicts.some(pair=>pair.includes(i)&&pair.includes(x))).concat(i);
+}
+function platforms(){ return selected("a0").map(function(i){ return QI.a0.opts[i].v; }); }
+function platform(){ var p=platforms(); return p.length===1?p[0]:"unknown"; }
+
+/* ===== Помощники ===== */
+function el(tag, attrs, html){ var e=document.createElement(tag); if(attrs){ for(var k in attrs){ if(k==="class") e.className=attrs[k]; else if(k.indexOf("on")===0) e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); } } if(html!==undefined) e.innerHTML=html; return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var tt; function toast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("on");},2200); }
+var app=document.getElementById("app");
+var preferredReply=null;
+var recommendationForm=null;
+var instructionGuides={
+  iphone:{name:"iPhone",topics:{code:"Надёжный код-пароль",find:"«Найти iPhone»",sdp:"Защита украденного устройства",notif:"Скрытие текста уведомлений",cc:"Пункт управления на экране блокировки",sim:"PIN-код SIM",passwords:"Проверка сохранённых паролей"}},
+  samsung:{name:"Samsung",topics:{code:"Код блокировки экрана",find:"Поиск через Samsung и Google",theft:"Защита от кражи",notifications:"Скрыть текст уведомлений",sim:"PIN-код SIM",passwords:"Проверить утёкшие пароли",telegram:"Защитить Telegram"}}
+};
+var query=new URLSearchParams(location.search);
+var instructionPlatform=Object.keys(instructionGuides).find(function(platform){
+  var topic=query.get(platform);
+  return Object.hasOwn(instructionGuides[platform].topics,topic) || (platform==="samsung" && topic==="other");
+});
+
+/* ===== Экраны ===== */
+function render(){
+  app.innerHTML="";
+  if(instructionPlatform){
+    var guide=instructionGuides[instructionPlatform];
+    var instruction=renderFollowup(null,{guide:guide,topic:query.get(instructionPlatform)});
+    var back=el("p");
+    back.appendChild(el("a",{href:instructionPlatform+"/"},"← К руководству "+guide.name));
+    instruction.prepend(back);
+    app.appendChild(instruction);
+    return;
+  }
+  if(state.screen==="intro") return renderIntro();
+  if(state.screen==="q") return renderQ();
+  return renderResult();
+}
+
+function renderIntro(){
+  var has=Object.keys(state.ans).length>0;
+  var c=el("div",{class:"intro"});
+  c.innerHTML="<div class='k'>КИБЕРОФИС · CYBER OFFICE</div>"+
+    "<h1>Проверьте свою безопасность в интернете</h1>"+
+    "<p>Узнайте за 5 минут, насколько защищены Ваш телефон, почта, пароли, мессенджеры, домашний Wi-Fi и личные данные. Получите персональные рекомендации по защите себя и близких.</p>"+
+    "<p class='small muted'>Бесплатно · До 10 вопросов · Около 5 минут</p>"+
+    "<div class='notice'><svg width='26' height='30' viewBox='0 0 26 30' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2'><path d='M13 2 24 6v8q0 8-11 14Q2 22 2 14V6Z'/><path d='M13 9v7m0 2v2'/></svg>"+
+    "<div><strong>Важно!</strong> Мы не запрашиваем пароли, коды доступа, данные банковских карт и другую конфиденциальную информацию.</div></div>"+
+    "<p>Для прохождения аудита достаточно ответить на простые вопросы о Вашей цифровой безопасности.</p>"+
+    "<p class='small muted'>Ответы и Ваши отметки сохраняются в этом браузере. На общем устройстве после просмотра результата выберите «Очистить ответы».</p>";
+  var r=el("div",{class:"intro-action"});
+  r.appendChild(el("button",{class:"btn",type:"button",onclick:function(){state.screen=has&&allAnswered()?"result":"q"; if(!has) state.idx=0; if(state.screen==="result"&&!state.auditId) state.auditId=createAuditId(); save();render();window.scrollTo(0,0);}},"Узнать риски"));
+  c.appendChild(r);
+  app.appendChild(c);
+}
+function allAnswered(){ return seq().every(function(q){ return selected(q.id).length>0; }); }
+function lesson(id){
+  var data=LESSONS[id];
+  var d=el("details",{class:"lesson"});
+  d.appendChild(el("summary",null,esc(data[0])+" · 21 с"));
+  var v=el("video",{controls:"",playsinline:"",preload:"none","aria-label":data[0]+". Без звука. Текст под видео."});
+  v.src="assets/lessons/"+id+".mp4";
+  d.addEventListener("toggle",function(){if(!d.open)v.pause();});
+  d.appendChild(v);
+  d.appendChild(el("ol",null,data.slice(1).map(x=>"<li>"+esc(x)+"</li>").join("")));
+  return d;
+}
+
+function renderQ(){
+  var s=seq(); if(state.idx>=s.length) state.idx=s.length-1; if(state.idx<0) state.idx=0;
+  var q=s[state.idx];
+  var wrap=el("div");
+  var meta=el("div",{class:"qmeta"},"<span>"+esc(THEMES[q.th])+"</span><span>Вопрос "+(state.idx+1)+" из "+s.length+"</span>");
+  wrap.appendChild(meta);
+  var pr=el("div",{class:"progress"}); var bar=el("i"); bar.style.width=Math.round(state.idx/s.length*100)+"%"; pr.appendChild(bar); wrap.appendChild(pr);
+  if(q.scenario) wrap.appendChild(el("p",{class:"question-scene"},esc(q.scenario)));
+  var question=q.text;
+
+  wrap.appendChild(el("div",{class:"qtext",id:"qtext"},esc(question)));
+  if(q.hint) wrap.appendChild(el("p",{class:"muted small"},esc(q.hint)));
+  wrap.appendChild(el("p",{class:"muted small"},q.single?"Выберите один вариант.":"Можно выбрать несколько подходящих вариантов."));
+  wrap.appendChild(lesson(q.id));
+  var opts=el("div",{class:"opts",role:"group","aria-labelledby":"qtext"});
+  var current=selected(q.id);
+  q.opts.forEach(function(o,i){
+    if(!visible(q.id,i)) return;
+    var id="option-"+i;
+    var label=o.t;
+    if(q.id==="find" && i===0){
+      var names=[];
+      if(inn("a0",[0])) names.push("«Локатор» Apple");
+      if(inn("a0",[1,2])) names.push("поиск устройства через Google");
+      if(names.length) label="У меня включён "+names.join(" или ")+".";
+    }
+    var b=el("button",{id:id,class:q.single?"opt":"opt multi",type:"button","aria-pressed":String(current.includes(i))},"<span class='mark' aria-hidden='true'></span><span>"+esc(label)+"</span>");
+    b.addEventListener("click",function(){
+      choose(q,i);
+      state.open={}; state.checked={}; state.auditId=null;
+      cleanup(); save(); renderQ_refresh();
+      document.getElementById(id).focus();
+    });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  var r=el("div",{class:"row"});
+  r.appendChild(el("button",{class:"btn ghost",type:"button",onclick:function(){ if(state.idx===0){state.screen="intro";} else state.idx--; save(); render(); }},"Назад"));
+  var next=el("button",{class:"btn",type:"button",id:"next",onclick:function(){
+    var order=seq();
+    if(state.idx<order.length-1) state.idx++;
+    else if(!allAnswered()) state.idx=order.findIndex(function(question){ return !selected(question.id).length; });
+    else {
+      state.screen="result";
+      if(!state.auditId) state.auditId=createAuditId();
+    }
+    save(); render(); window.scrollTo(0,0);
+  }}, state.idx===s.length-1?"Показать результат":"Далее");
+  if(!current.length) next.disabled=true;
+  r.appendChild(next);
+  wrap.appendChild(r);
+  app.appendChild(wrap);
+}
+function renderQ_refresh(){ app.innerHTML=""; renderQ(); }
+function cleanup(){
+  if(inn("c0",[3])) delete state.ans.c1;
+  ["find","publicNet"].forEach(function(id){
+    if(A(id)) state.ans[id]=selected(id).filter(i=>visible(id,i));
+  });
+}
+
+/* ===== Результат ===== */
+// Priorities guide the order of actions. No numeric security score from self-reports.
+var CHECKS={
+ mail:{gap:[3],unknown:4,check:[0,1,2]},
+ pwd:{gap:[0,1,4],unknown:5,check:[2,3]},
+ call:{gap:[2],unknown:4,check:[1]},
+ find:{gap:[4],unknown:5,check:[0,1]},
+ c1:{gap:[0],unknown:4,skip:3,check:[2]},
+ tg:{gap:[4],unknown:5,skip:6,check:[1]},
+ wifi:{gap:[2,3],unknown:4,skip:5,ok:[0,1]},
+ publicNet:{gap:[4],unknown:5,skip:6,check:[2,3]}
+};
+function status(id){
+  var r=CHECKS[id];
+  if(!r || !selected(id).length || inn(id,[r.skip])) return "skip";
+  if(inn(id,r.gap)) return "gap";
+  if(inn(id,[r.unknown])) return "unknown";
+  if(id==="call" && inn(id,[3]))return "partial";
+  if(r.ok?inn(id,r.ok):r.check.every(i=>inn(id,[i]))) return "reported";
+  return "partial";
+}
+var LABEL={gap:"Обратите внимание",unknown:"Не проверено",partial:"Стоит уточнить",reported:"Учтено с Ваших слов",skip:"Не относится"};
+function compute(){
+  var keys=Object.keys(CHECKS);
+  var plan=["gap","unknown","partial"].flatMap(level=>keys.filter(k=>status(k)===level));
+  return {plan:plan};
+}
+function explain(k){
+  if(status(k)==="unknown")return "Пока нет данных о настройке. "+STEPS[k].check;
+  if(k==="pwd" && inn(k,[0]))return "Вы отметили повторы. Начните с одного повторяющегося пароля, даже если уже используете менеджер.";
+  if(k==="wifi" && inn(k,[3]))return "Вы отметили открытую сеть. Сначала уточните, как включить защиту паролем и снова подключить устройства.";
+  if(k==="mail" && inn(k,[3]))return "Вы входите только по паролю. Проверьте запасной способ входа до включения дополнительного подтверждения.";
+  if(k==="call" && inn(k,[2]))return "Проверяйте каждую просьбу независимым звонком, даже если голос знаком.";
+  if(k==="c1" && inn(k,[1])&&!inn(k,[0]))return "Блокировка приложения не скрывает все уведомления и файлы. Проверьте, что ещё доступно.";
+  if(status(k)==="partial"){
+    var reminders={
+      find:"Убедитесь, что поиск доступен и с другого устройства.",
+      pwd:"Сверьте предупреждения о повторах и проверьте, где сохраняются пароли.",
+      mail:!inn("mail",[2])?"Проверьте, сможете ли Вы вернуть почту без этого телефона.":"Проверьте подтверждение входа и список устройств с доступом к почте.",
+      tg:"Сверьте список устройств в мессенджере. Отсутствие отдельной функции само по себе не означает опасность.",
+      call:"Договоритесь о независимом способе подтверждать просьбы о переводе.",
+      publicNet:"Проверьте автоподключение к знакомым сетям и способ подключения во время платежей."
+    };
+    return reminders[k]||STEPS[k].why;
+  }
+  return STEPS[k].why;
+}
+function createAuditId(){
+  var bytes=new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return "CO-"+Array.from(bytes,function(byte){return byte.toString(16).padStart(2,"0");}).join("").toUpperCase();
+}
+function requestMessage(type){
+  return ["Здравствуйте! Обращение в Cyber Office.","Тип: "+type,"Аудит: "+state.auditId];
+}
+function specialistHelpLink(steps){
+  var message=["Запрос помощи за донат"].concat(steps.map(function(step){return "• "+STEPS[step].title;}),"Аудит: "+state.auditId).join("\n");
+  return HELP_URL+"?text="+encodeURIComponent(message);
+}
+function renderFollowup(result,request){
+  request=request||{};
+  var isPassport=request.passport, guide=request.guide;
+  var isSamsung=guide===instructionGuides.samsung;
+  var heading=guide?"Получить инструкцию "+guide.name+" бесплатно":isPassport?"Запросить цифровой паспорт":"Получить рекомендации от специалиста";
+  var section=el("section",{class:"card",id:isPassport?"passport-contact":"followup"});
+  section.appendChild(el("h2",null,heading));
+  if(guide){
+    var topicTitle=guide.topics[request.topic];
+    if(topicTitle) section.appendChild(el("p",null,esc(topicTitle)));
+    section.appendChild(el("p",null,"Оставьте контакт. Команда «Киберофиса» пришлёт все шаги бесплатно после получения запроса."));
+  }
+  var form=el("form",{class:"contact-form"});
+  form.innerHTML="<fieldset><legend>"+(isPassport||guide?"Выберите, куда Вам ответить":"Выберите, куда Вам отправить рекомендации")+"</legend><div class='contact-options'>"+
+    "<label><input name='reply' type='radio' value='telegram' checked> Telegram</label>"+
+    "<label><input name='reply' type='radio' value='email'> Email</label>"+
+    "<label><input name='reply' type='radio' value='phone'> Телефон</label></div>"+
+    "<p class='small muted' data-reply-note></p>"+
+    (isSamsung?"<p class='contact-field'><label>Модель Samsung Galaxy <input name='model' required maxlength='80' placeholder='Например, Galaxy A55'></label></p>":"")+
+    "<div class='contact-field' data-email-field hidden><label>Ваш email <input name='address' type='email' autocomplete='email' maxlength='254'></label></div>"+
+    "<div class='contact-field' data-phone-field hidden><label>Ваш номер телефона <input name='phone' type='tel' autocomplete='tel' maxlength='30' pattern='[+]?[0-9](?:[ ]?[0-9]){6,14}' placeholder='+7 900 123 45 67'></label></div></fieldset>"+
+    "<div><label class='contact-choice'><input name='permission' type='checkbox' required> <span>Согласен(на) на обработку выбранного контакта для ответа на мой запрос"+(!isPassport && !guide?" о рекомендациях или персональной диагностике":"")+".</span></label><p class='small'><a href='policy.html' target='_blank' rel='noopener'>Политика обработки персональных данных</a></p></div>"+
+    "<button class='btn' type='submit'>"+(isPassport?"Отправить запрос":guide?"Запросить бесплатную инструкцию":"Отправить рекомендации")+"</button>";
+  var field=form.querySelector("[data-email-field]");
+  var input=form.elements.address;
+  var phoneField=form.querySelector("[data-phone-field]");
+  var phone=form.elements.phone;
+  var note=form.querySelector("[data-reply-note]");
+  var notes={
+    telegram:"Откроется чат Cyber Office с готовым запросом. Отправьте его в Telegram, и команда ответит в этом чате.",
+    email:"Откроется готовое письмо команде Cyber Office. Отправьте его из почтовой программы. Команда ответит на указанный Вами адрес.",
+    phone:"Откроется чат Cyber Office с запросом на звонок. Ваш номер будет в готовом сообщении. Нажмите «Отправить» в Telegram. Специалист позвонит Вам."
+  };
+  function changeChannel(){
+    var channel=form.elements.reply.value, isEmail=channel==="email";
+    field.hidden=!isEmail;
+    input.disabled=!isEmail;
+    input.required=isEmail;
+    phoneField.hidden=channel!=="phone";
+    phone.disabled=phoneField.hidden;
+    phone.required=!phone.disabled;
+    note.textContent=notes[channel];
+    if(!isPassport && !guide) form.querySelector("button").textContent=channel==="phone"?"Заказать звонок":"Отправить рекомендации";
+  }
+  function sendRequest(){
+    var channel=form.elements.reply.value;
+    var type=isPassport?"Запрос «Цифровой паспорт безопасности»":guide?"Запрос полной инструкции "+guide.name:channel==="phone"?"Запрос рекомендаций и звонка":"Запрос рекомендаций";
+    var lines=state.auditId?requestMessage(type):["Здравствуйте! Обращение в Cyber Office.","Тип: "+type];
+    lines.push(channel==="phone"?"Прошу позвонить мне. Мой номер: "+phone.value.trim()+".":channel==="email"?"Прошу ответить по email: "+input.value.trim()+".":"Прошу ответить в этот чат Telegram.");
+    lines.push("Согласен(на) на обработку выбранного контакта для ответа на мой запрос.");
+    if(isPassport) lines.push("Приоритет: запрос на персональную диагностику.");
+    if(guide){
+      lines.push(isSamsung?"Модель: "+form.elements.model.value.trim():"Устройство: "+guide.name);
+      if(guide.topics[request.topic]) lines.push("Настройка: "+guide.topics[request.topic]);
+      lines.push("Прошу прислать полную инструкцию для самостоятельной настройки.");
+    }
+    if(result && !isPassport && result.plan.length) lines.push("Мой план: "+result.plan.map(function(key){return STEPS[key].title;}).join("; "));
+    if(!guide && !isPassport) preferredReply={channel:channel,address:channel==="email"?input.value.trim():channel==="phone"?phone.value.trim():""};
+    if(channel==="email"){
+      var operatorEmail="9940404@mail.ru";
+      location.href="mailto:"+operatorEmail+"?subject="+encodeURIComponent((isPassport?"Приоритет · ":"")+type)+"&body="+encodeURIComponent(lines.join("\r\n"));
+      return;
+    }
+    window.open(HELP_URL+"?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener,noreferrer");
+  }
+  form.addEventListener("change",function(event){
+    if(event.target.name!=="reply") return;
+    form.elements.permission.checked=false;
+    changeChannel();
+  });
+  form.addEventListener("submit",function(event){
+    event.preventDefault();
+    sendRequest();
+  });
+
+  if(!guide && !isPassport) recommendationForm=form;
+  if(isPassport){
+    request.submit=function(){
+      var selectedChannel=recommendationForm.elements.reply.value;
+      var contactField=selectedChannel==="phone"?recommendationForm.elements.phone:
+        selectedChannel==="email"?recommendationForm.elements.address:null;
+      var selectedAddress=contactField?contactField.value.trim():"";
+      var hasConsent=recommendationForm.elements.permission.checked ||
+        (preferredReply && preferredReply.channel===selectedChannel && preferredReply.address===selectedAddress);
+      form.elements.reply.value=selectedChannel;
+      if(selectedChannel==="phone") phone.value=selectedAddress;
+      else input.value=selectedAddress;
+      changeChannel();
+      if(hasConsent && (!contactField || contactField.validity.valid)){
+        form.elements.permission.checked=true;
+        form.requestSubmit();
+      } else {
+        section.hidden=false;
+        form.elements.permission.checked=false;
+        form.querySelector("input[name='reply']:checked").focus();
+      }
+    };
+  }
+  changeChannel();
+  section.appendChild(form);
+  return section;
+}
+function instrList(k){
+  var st=STEPS[k], p=platform(), items=[];
+  if(platforms().length>1){ platforms().forEach(function(pt){if(st[pt]) items=items.concat(st[pt].map(function(x){return ({ios:"iPhone",samsung:"Samsung",android:"Android"}[pt]||pt)+": "+x;}));}); }
+  else if(st[p]) items=items.concat(st[p]);
+  else if(p==="unknown" && (st.ios||st.samsung||st.android)){
+    if(st.ios) items.push("iPhone: "+st.ios[0]);
+    if(st.samsung) items.push("Samsung и другие Android: "+st.samsung[0]);
+    else if(st.android) items.push("Android: "+st.android[0]);
+  }
+  if(st.all) items=items.concat(st.all);
+  return items;
+}
+
+var helpSelection={auditId:null,steps:new Set()};
+function renderResult(){
+  var R=compute();
+  var c=el("div");
+  c.appendChild(el("h1",null,"Ваш результат"));
+  c.appendChild(el("p",{class:"small muted"},"Номер аудита: "+esc(state.auditId)));
+  c.appendChild(el("p",null,"План составлен по Вашим ответам. Настройки устройства мы не проверяли. Контакт для просмотра не нужен."));
+  c.appendChild(el("p",{class:"small muted"},"Если не уверены, что сможете войти снова, остановитесь до изменения настроек. Не сообщайте никому пароли и коды."));
+  if(!R.plan.length)c.appendChild(el("p",{class:"card"},"По отмеченным ответам срочных действий не видно. Проверьте настройки по памяткам ниже."));
+  var map=el("details",{class:"card map"});
+  map.appendChild(el("summary",null,"Мои ответы и все инструкции"));
+  Object.keys(THEMES).forEach(function(th){
+    map.appendChild(el("div",{class:"theme"},esc(THEMES[th])));
+    seq().filter(q=>q.th===th).forEach(function(q){
+      var item=el("div",{class:"item"});
+      item.appendChild(el("h3",null,esc(q.text)));
+      item.appendChild(el("ul",null,selected(q.id).map(i=>"<li>"+esc(q.opts[i].t)+"</li>").join("")));
+      if(CHECKS[q.id]){
+        item.appendChild(el("p",{class:"small"},LABEL[status(q.id)]));
+        if(status(q.id)!=="skip")item.appendChild(el("p",null,esc(STEPS[q.id].why)));
+      }
+      if(STEPS[q.id] && status(q.id)!=="skip"){
+        var details=el("details",{class:"lesson"});
+        details.appendChild(el("summary",null,esc(STEPS[q.id].title)));
+        details.appendChild(el("ol",null,instrList(q.id).map(x=>"<li>"+esc(x)+"</li>").join("")));
+        details.appendChild(el("p",null,esc(STEPS[q.id].check)));
+        item.appendChild(details);
+      }
+      item.appendChild(lesson(q.id));
+      map.appendChild(item);
+    });
+  });
+  if(R.plan.length){
+    c.appendChild(el("h2",null,"С чего начать"));
+    c.appendChild(el("p",null,"Начните с первого шага. К остальным можно вернуться позже. Если функции на устройстве нет, пропустите её."));
+    if(helpSelection.auditId!==state.auditId) helpSelection={auditId:state.auditId,steps:new Set()};
+    c.appendChild(el("p",{class:"small muted"},"Если нужна помощь специалиста, отметьте нужные шаги слева. В конце списка можно открыть запрос в Telegram. Размер добровольного вознаграждения определяете Вы."));
+    var helpButton=el("button",{class:"btn",type:"button"},"Помощь специалиста за донат");
+    function selectedSteps(){return R.plan.filter(function(step){return helpSelection.steps.has(step);});}
+    function updateHelpButton(){helpButton.disabled=!selectedSteps().length;}
+    helpButton.addEventListener("click",function(){
+      window.open(specialistHelpLink(selectedSteps()),"_blank","noopener,noreferrer");
+    });
+    R.plan.forEach(function(k,i){
+      var st=STEPS[k];
+      var box=el("article",{class:"step"});
+      box.innerHTML="<div class='head'><div class='num'>"+(i+1)+"</div><div><h3>"+esc(st.title)+"</h3><div class='meta'>"+LABEL[status(k)]+" · бесплатно</div><div>"+esc(explain(k))+"</div></div></div>";
+      if(i===0){
+        var first={
+          pwd:"Откройте менеджер паролей и посмотрите, есть ли предупреждения о повторах.",
+          mail:"Найдите в почте способ восстановления, доступный без телефона.",
+          wifi:"Уточните, кто управляет роутером и есть ли пароль у сети.",
+          call:"Выберите, кому Вы перезвоните, если получите срочную просьбу о деньгах.",
+          tg:"Откройте список устройств в мессенджере.",
+          find:"Найдите в настройках телефона функцию поиска устройства.",
+          c1:"Проверьте, можно ли открыть Вашу почту, когда Вы даёте телефон для звонка.",
+          publicNet:"Откройте список сохранённых сетей Wi-Fi."
+        };
+        box.appendChild(el("p",{class:"question-scene"},"<b>Первый шаг. </b>"+esc(first[k])));
+      }
+      var pick=el("input",{type:"checkbox","aria-label":"Выбрать помощь: "+st.title});
+      pick.checked=helpSelection.steps.has(k);
+      pick.addEventListener("change",function(){
+        if(pick.checked) helpSelection.steps.add(k);
+        else helpSelection.steps.delete(k);
+        updateHelpButton();
+      });
+      var pickLabel=el("label",{class:"help-select"});
+      pickLabel.appendChild(pick);
+      box.querySelector(".head").prepend(pickLabel);
+      var acts=el("div",{class:"acts"});
+      var localId = "instruction-" + k;
+        var bS = el("button",{id:"self-"+k,class:"btn secondary",type:"button","aria-controls":localId,"aria-expanded":String(Boolean(state.open[k]))},state.open[k]?"Скрыть инструкцию":"Сделаю сам");
+        bS.addEventListener("click",function(){
+          state.open[k]=!state.open[k];
+          ins.hidden=!state.open[k];
+          bS.textContent=state.open[k]?"Скрыть инструкцию":"Сделаю сам";
+          bS.setAttribute("aria-expanded",String(!ins.hidden));
+          if(ins.hidden) ins.querySelector("video").pause();
+        });
+        acts.appendChild(bS);
+
+      if(k==="wifi") acts.appendChild(el("a",{class:"btn ghost",href:"wifi/"},"Опросник по Wi-Fi"));
+      box.appendChild(acts);
+
+        var ins=el("div",{class:"instr",id:localId});
+        ins.hidden=!state.open[k];
+        ins.innerHTML="<b>Как сделать</b><ol>"+instrList(k).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol><p class='chk'><b>Как проверить:</b> "+esc(st.check)+"</p>";
+        var done=el("input",{type:"checkbox"});
+        done.checked=Boolean(state.checked[k]);
+        var confirmed=el("label",{class:"contact-choice"});
+        confirmed.appendChild(done);
+        confirmed.appendChild(el("span",null,"Я самостоятельно проверил результат"));
+        done.addEventListener("change",function(){
+          state.checked[k]=done.checked;
+          save();
+          toast(done.checked?"Ваша отметка сохранена в браузере":"Отметка снята");
+        });
+        ins.appendChild(confirmed);
+        ins.appendChild(lesson(k));
+        box.appendChild(ins);
+      c.appendChild(box);
+    });
+    updateHelpButton();
+    c.appendChild(helpButton);
+  }
+  c.appendChild(map);
+
+  c.appendChild(el("p",{class:"small muted"},"Обращение по желанию. В запрос попадут номер аудита, названия шагов и выбранный контакт. Проверьте текст перед отправкой."));
+  c.appendChild(renderFollowup(R));
+  // Проводники для всех выбранных моделей, если они доступны.
+  platforms().forEach(function(p){
+    var guide=GUIDES[p];
+    if(!guide) return;
+    var card=el("section",{class:"card"});
+    card.appendChild(el("h3",null,"Защита "+guide.name));
+    card.appendChild(el("p",{class:"small muted"},"Дополнительные инструкции по устройству. Названия настроек могут отличаться в зависимости от версии системы."));
+    var label=platforms().filter(function(type){ return GUIDES[type]; }).length > 1 ? "Настроить защиту · "+guide.name : "Настроить защиту";
+    card.appendChild(el("a",{class:"btn",href:guide.url,style:"display:block;text-align:center;text-decoration:none"},label));
+    c.appendChild(card);
+  });
+
+  // следующий уровень: персональная диагностика
+  var deep=el("section",{class:"card deep"});
+  var topics=["Смартфоны, компьютеры и планшеты","Пароли, почту и важные аккаунты","Банки, карты и платежи","Криптовалюту и цифровые активы","Социальные сети и публичность","Семью, детей и близких","Помощников и персонал","Домашний Wi-Fi и умный дом","Бизнес и рабочие аккаунты","Безопасность в поездках","Документы и резервные копии"];
+  deep.innerHTML="<div class='k'>Следующий уровень защиты</div><h2>ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ПАСПОРТ БЕЗОПАСНОСТИ</h2>"+
+    "<p>Экспресс-аудит помог Вам обратить внимание на наиболее распространённые цифровые риски. Но цифровая жизнь каждого человека уникальна.</p>"+
+    "<p>Наш специалист индивидуально изучит Вашу цифровую среду, выявит скрытые риски и предложит решения с учётом Вашего образа жизни, интересов, семьи и деятельности.</p>"+
+    "<h3>Что мы анализируем</h3><ul>"+topics.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul>"+
+    "<h3>Что Вы получите</h3><p>Ваш персональный цифровой паспорт безопасности: карту индивидуальных рисков, их взаимосвязей и возможных последствий, а также подробный план защиты именно для Вас и Ваших близких.</p>"+
+    "<p>Мы поможем не только выявить риски, но и найти наиболее эффективные решения.</p>";
+  var passportRequest={passport:true};
+  var passportForm=renderFollowup(null,passportRequest);
+  passportForm.hidden=true;
+  deep.appendChild(el("button",{class:"btn",type:"button",onclick:function(){passportRequest.submit();}},"Создать цифровой паспорт"));
+  deep.appendChild(el("p",{class:"small"},"Формат, объём и стоимость диагностики обсуждаются индивидуально со специалистом."));
+  c.appendChild(deep);
+  c.appendChild(passportForm);
+
+  var thanks=el("section",{class:"card"});
+  thanks.innerHTML="<h2>Спасибо, что уделили время своей безопасности!</h2>"+
+    "<p>Мы искренне надеемся, что наши рекомендации помогут Вам защитить себя и своих близких в цифровом мире.</p>"+
+    "<p>Один маленький шаг сегодня может предотвратить серьёзные проблемы в будущем.</p>"+
+    "<p>Берегите себя и своих близких!</p><p><strong>Киберофис</strong><br>«Ваша безопасность в цифровом мире»</p>";
+  c.appendChild(thanks);
+  var r=el("div",{class:"row"});
+  r.appendChild(el("button",{class:"btn ghost",type:"button",onclick:function(){ state.screen="q"; state.idx=0; save(); render(); window.scrollTo(0,0); }},"Изменить ответы"));
+  r.appendChild(el("button",{class:"btn ghost",type:"button",onclick:function(){state=emptyState();preferredReply=null;try{["co-express-v2","co-express-v3",STORE].forEach(k=>localStorage.removeItem("pilot16-"+k));}catch(e){}render();window.scrollTo(0,0);}},"Очистить ответы"));
+  thanks.appendChild(r);
+  thanks.appendChild(el("p",{class:"small"},"Вы можете пройти экспресс-аудит ещё раз, чтобы подробнее разобраться в своих цифровых рисках и получить максимум пользы от наших рекомендаций."));
+  var privacy=el("div",{class:"note",style:"margin-top:24px"});
+  privacy.appendChild(el("p",null,"Это оценка по Вашим ответам, а не проверка телефона. Ответы сохраняются только в браузере этого устройства, чтобы Вы могли вернуться к результату. На общем устройстве другие пользователи этого браузера могут их увидеть."));
+  c.appendChild(privacy);
+  app.appendChild(c);
+}
+try { load(); render(); } catch (e) { console.error(e); app.innerHTML = "<section class='card'><h1>Не удалось открыть опросник</h1><p>Попробуйте открыть опубликованный сайт по HTTPS в обычном браузере или обновить страницу.</p></section>"; }
+})();
+</script>
+</body>
+</html>
+
