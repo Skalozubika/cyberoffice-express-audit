@@ -180,12 +180,12 @@ var DEVICE = {
     {
       id:"sim", title:"PIN-код на SIM-карте", min:5,
       why:"Посторонний может вынуть SIM-карту, вставить в другой телефон и получать Ваши СМС-коды от банка и Госуслуг. PIN на SIM это блокирует.",
-      eye:"Делайте этот шаг последним и спокойно: ошибка в PIN три раза – и SIM-карта заблокируется до визита к оператору.",
+      eye:"Если SIM переставят в другой телефон, для её использования потребуется PIN.",
       search:"SIM-PIN",
-      how:["Найдите PIN-код от SIM-карты: он на пластиковой карточке, из которой выламывали SIM. Не пробуйте типовые PIN-коды наугад.","Откройте «SIM-PIN» и включите его, введите текущий PIN.","Нажмите «Изменить PIN» и задайте свой – 4–8 цифр, не совпадающий с кодом телефона.","Запишите новый PIN туда, где хранятся важные пароли."],
+      how:["Выберите нужную SIM или eSIM. Если SIM-PIN уже включён, оставьте его включённым и перейдите к проверке.","Откройте «SIM-PIN» и включите его, введите текущий PIN.","Нажмите «Изменить PIN» и задайте свой – 4–8 цифр, не совпадающий с кодом телефона.","Запишите новый PIN туда, где хранятся важные пароли."],
       path:"Настройки → Сотовая связь → (Ваш номер) → SIM-PIN",
-      ok:"После перезагрузки телефон просит PIN SIM-карты.",
-      warn:"Карточки нет или у Вас eSIM – не угадывайте. Узнайте PIN у оператора или нажмите «Помощь специалиста за донат»."
+      ok:"В настройках нужной линии включён SIM-PIN. Перезагружать телефон для проверки не нужно.",
+      warn:"Не знаете действующий PIN? Остановитесь и уточните его у оператора. Не подбирайте код."
     }
   ],
   bonus:{
@@ -251,7 +251,7 @@ var screens = {
       '<p class="lead">'+esc(DEVICE.lead)+'</p>'+
       '<ul class="promise">'+
         '<li>Не нужно искать по меню: даём слово для поиска – скопировали, вставили, готово.</li>'+
-        '<li>После каждого шага – проверка «глазами постороннего».</li>'+
+        '<li>Вы сами проверяете результат каждого шага. Сайт не получает доступ к настройкам.</li>'+
         '<li>В конце – карточка на случай пропажи, которую можно сохранить картинкой или распечатать.</li>'+
       '</ul>'+
       '<div class="row">'+
@@ -283,15 +283,14 @@ var screens = {
         '<h2>'+esc(s.title)+'</h2>'+
         '<p class="why">'+esc(s.why)+'</p>'+
         '<div class="eye"><b>Глазами постороннего</b>'+esc(s.eye)+'</div>'+
-        note+
+        note+warn+needs+
         '<button class="search" id="copySearch"><span class="k">Слово для поиска в Настройках</span><span class="q">'+esc(s.search)+'</span><span class="h">Нажмите, чтобы скопировать</span></button>'+
         '<ol class="how">'+s.how.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol>'+
-        warn+needs+
         '<div class="check"><b>Получилось, если:</b> '+esc(fill(s.ok))+'</div>'+
         '<details><summary>Поиск не нашёл? Путь по меню</summary><div class="path">'+esc(s.path)+'</div></details>'+
       '</div>'+
       '<div class="stack">'+
-        '<button class="btn" id="done">Готово ✓</button>'+
+        '<button class="btn" id="done">Проверка прошла успешно ✓</button>'+
         '<div class="row"><button class="btn ghost" id="fail">Не получилось – дальше</button><button class="btn warn" id="stuck">Помощь специалиста за донат</button></div>'+
         '<div class="row" style="justify-content:space-between"><button class="btn link" id="back">'+(state.idx>0?'← Назад':'← К началу')+'</button><button class="btn link" id="toSum">Сводка</button></div>'+
       '</div>';
@@ -307,11 +306,11 @@ var screens = {
   },
   sum: function(){
     var d=doneCount(), n=DEVICE.steps.length, full=d===n;
-    var h='<div class="card" style="text-align:center"><div class="muted small">Настроено</div><div class="big">'+d+' из '+n+'</div>'+
-      '<p style="margin:8px 0 0">'+(full?'Отлично! Вы выполнили основные настройки, которые помогают снизить риски при краже или потере iPhone.':(d>=3?'Хорошее начало. Оставшиеся шаги можно сделать сейчас или позже – прогресс сохранён.':'Начало положено. Оставшиеся шаги займут около '+minutesLeft()+' минут.'))+'</p></div>'+
+    var h='<div class="card" style="text-align:center"><div class="muted small">По Вашим отметкам проверено</div><div class="big">'+d+' из '+n+'</div>'+
+      '<p style="margin:8px 0 0">'+(full?'Вы отметили все шаги. Проверьте, сможете ли открыть памятку о потере телефона без этого iPhone.':(d>=3?'К остальным шагам можно вернуться позже.':'Начало положено. Оставшиеся шаги займут около '+minutesLeft()+' минут.'))+'</p></div>'+
       '<div class="list">';
     DEVICE.steps.forEach(function(s,i){
-      var st=state.st[s.id], lab= st==="done"?'<span class="s done">✓ Сделано</span>': st==="fail"?'<span class="s fail">Не получилось</span>':'<span class="s none">Не начато</span>';
+      var st=state.st[s.id], lab= st==="done"?'<span class="s done">✓ Вы проверили</span>': st==="fail"?'<span class="s fail">Не получилось</span>':'<span class="s none">Не начато</span>';
       h+='<div class="item"><div>'+esc(s.title)+'<br>'+lab+'</div>'+(st!=="done"?'<button data-go="'+i+'">Сделать</button>':'')+'</div>';
     });
     h+='</div>';

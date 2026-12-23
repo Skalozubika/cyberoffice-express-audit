@@ -100,13 +100,24 @@
     <p class="fine">Входить в настройки и присылать пароли или коды не нужно.</p>
   </section>
   <aside class="router-prep" aria-labelledby="router-prep-title">
-    <h2 id="router-prep-title">Подготовьте к встрече пароль от панели роутера</h2>
-    <p>Если пароль не меняли, заводские данные для входа могут быть на наклейке или в инструкции. Оставьте пароль у себя и введите его самостоятельно во время настройки.</p>
+    <h2 id="router-prep-title">Сначала выясните, кто управляет сетью</h2>
+    <p>Настройки пока оставьте как есть. Вспомните, что должно продолжать работать после изменений, например видеосвязь или домашняя камера.</p>
   </aside>
   <noscript><p>Без JavaScript ответы можно написать в чат по номерам вопросов.</p></noscript>
   <form id="wifi-form">
     <fieldset class="card question">
-      <legend>1. Какой у Вас роутер?</legend>
+      <legend>1. Кто меняет настройки роутера?</legend>
+      <div class="options" role="group" aria-label="Кто меняет настройки">
+        <label><input type="radio" name="admin" value="Я или кто-то из близких"> Я или кто-то из близких</label>
+        <label><input type="radio" name="admin" value="Провайдер"> Провайдер</label>
+        <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
+        <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
+      </div>
+      <p class="fine" id="admin-guidance" role="status"></p>
+    </fieldset>
+
+    <fieldset class="card question">
+      <legend>2. Какой у Вас роутер?</legend>
       <label for="model">Модель, если знаете</label>
       <input id="model" name="model" type="text" maxlength="100">
       <p class="fine">Если модель неизвестна, можно прислать специалисту в чат фото наклейки с обратной стороны роутера, закрыв пароли и QR-коды.</p>
@@ -120,7 +131,7 @@
     </fieldset>
 
     <fieldset class="card question">
-      <legend>2. Есть ли дополнительные точки Wi-Fi?</legend>
+      <legend>3. Есть ли дополнительные точки Wi-Fi?</legend>
       <div class="options">
         <label><input type="radio" name="points" value="Один роутер"> Один роутер</label>
         <label><input type="radio" name="points" value="Есть ещё роутер или усилитель"> Есть ещё роутер или усилитель</label>
@@ -129,7 +140,7 @@
     </fieldset>
 
     <fieldset class="card question">
-      <legend>3. Кто пользуется Wi-Fi?</legend>
+      <legend>4. Кто пользуется Wi-Fi?</legend>
       <div class="options" role="group" aria-label="Пользователи Wi-Fi">
         <label><input type="checkbox" name="people" value="Семья"> Семья</label>
         <label><input type="checkbox" name="people" value="Гости"> Гости</label>
@@ -154,7 +165,7 @@
     </fieldset>
 
     <fieldset class="card question">
-      <legend>4. Какие устройства подключены?</legend>
+      <legend>5. Какие устройства подключены?</legend>
       <div class="options">
         <label><input type="checkbox" name="devices" value="Телефоны и компьютеры"> Телефоны и компьютеры</label>
         <label><input type="checkbox" name="devices" value="Рабочая техника"> Рабочая техника</label>
@@ -164,33 +175,23 @@
       </div>
       <label for="other-devices">Другие устройства</label>
       <input id="other-devices" name="otherDevices" type="text" maxlength="160">
-      <label for="remote">К каким устройствам нужен доступ вне дома?</label>
+      <label for="remote">Какими домашними устройствами Вы пользуетесь из другого места, например с работы?</label>
       <input id="remote" name="remote" type="text" maxlength="160" placeholder="Например, к камере">
     </fieldset>
 
     <fieldset class="card question">
-      <legend>5. Что важно сохранить при настройке?</legend>
-      <label for="important">Например, рабочую связь или управление умным домом</label>
+      <legend>6. Что должно продолжать работать после настройки?</legend>
+      <label for="important">Например, видеозвонки по работе или управление умным домом</label>
       <textarea id="important" name="important" rows="2" maxlength="400"></textarea>
     </fieldset>
 
     <fieldset class="card question">
-      <legend>6. Меняли ли Вы пароль от Wi-Fi после установки?</legend>
+      <legend>7. Меняли ли Вы пароль от Wi-Fi после установки?</legend>
       <div class="options">
         <label><input type="radio" name="passwordChanged" value="Да"> Да</label>
         <label><input type="radio" name="passwordChanged" value="Нет"> Нет</label>
         <label><input type="radio" name="passwordChanged" value="Не знаю"> Не знаю</label>
         <label><input type="radio" name="passwordChanged" value="Для подключения пароль не требуется"> Для подключения пароль не требуется</label>
-      </div>
-    </fieldset>
-
-    <fieldset class="card question">
-      <legend>7. Кто меняет настройки роутера?</legend>
-      <div class="options" role="group" aria-label="Кто меняет настройки">
-        <label><input type="radio" name="admin" value="Я или кто-то из близких"> Я или кто-то из близких</label>
-        <label><input type="radio" name="admin" value="Провайдер"> Провайдер</label>
-        <label><input type="radio" name="admin" value="Другой специалист"> Другой специалист</label>
-        <label><input type="radio" name="admin" value="Не знаю"> Не знаю</label>
       </div>
     </fieldset>
 
@@ -229,7 +230,22 @@
 
   form.addEventListener("submit", event => event.preventDefault());
   copyButton.hidden = false;
+  function showGuidance() {
+    const admin = form.elements.admin.value;
+    const hint = document.getElementById("admin-guidance");
+    if (admin === "Провайдер" || admin === "Другой специалист") {
+      hint.textContent = "Не меняйте настройки самостоятельно. Спросите " +
+        (admin === "Провайдер" ? "провайдера" : "специалиста") +
+        " «Можно ли дать гостям только интернет, без доступа к нашим устройствам? Как мы проверим, что это работает?»";
+    } else if (admin === "Не знаю") {
+      hint.textContent = "Пока ничего не меняйте. Спросите у владельца квартиры или провайдера, кто настраивает роутер и к кому обращаться, если пропадёт связь.";
+    } else {
+      hint.textContent = admin ? "До изменений выберите, как связаться с поддержкой без Wi-Fi. После настройки проверьте привычные действия на своих устройствах." : "";
+    }
+  }
+  window.addEventListener("pageshow", showGuidance);
   form.addEventListener("input", () => {
+    showGuidance();
     status.textContent = "";
     fallback.hidden = true;
   });
@@ -243,13 +259,13 @@
     const detail = (label, name) => value(name) ? label + ": " + value(name) : "";
     const combine = (...parts) => parts.filter(Boolean).join("; ");
     const rows = [
+      ["Кто меняет настройки", value("admin")],
       ["Роутер", combine(value("model"), value("source"), detail("Провайдер", "provider"))],
       ["Дополнительные точки Wi-Fi", value("points")],
       ["Кто пользуется Wi-Fi", combine(value("people"), detail("Отдельная сеть", "guest"), detail("Нужна настройка гостевого Wi-Fi", "guestSetup"))],
       ["Подключённые устройства", combine(value("devices"), detail("Другие", "otherDevices"), detail("Доступ вне дома", "remote"))],
       ["Что важно сохранить", value("important")],
       ["Меняли пароль Wi-Fi", value("passwordChanged")],
-      ["Кто меняет настройки", value("admin")],
       ["Причина проверки", combine(value("reason"), value("details"))],
       ["Удобное время проверки", value("timeWindow")]
     ];

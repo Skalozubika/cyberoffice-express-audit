@@ -80,7 +80,7 @@ p{margin:0 0 12px}
 .risk.l4 .chain span:last-child{background:var(--warn-soft);color:var(--warn)}
 ol.first{margin:0;padding-left:20px} ol.first li{margin-bottom:4px}
 .step{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin-bottom:12px}
-.help-select{display:grid;place-items:center;flex:none;min-width:36px;min-height:36px;cursor:pointer}.help-select input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.help-select{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-size:14px;cursor:pointer}.help-select input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
 .step .head{display:flex;gap:10px;align-items:flex-start}
 .step .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
 .step .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}
@@ -135,6 +135,17 @@ button,a,summary{touch-action:manipulation}
 .risk-example{margin:12px 0 0}
 
 .map summary{cursor:pointer;font-weight:700;font-size:18px}.protection{display:flex;align-items:center;gap:16px}.protection p{margin:6px 0 0}.protection .risk-flag{color:var(--crit)}.score-ring{--ring:var(--ok);flex:none;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--surface) 82%,transparent 84%),conic-gradient(var(--ring) var(--score),var(--line) 0);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2}.crit .score-ring{--ring:var(--crit)}.warn .score-ring{--ring:var(--warn)}.score-ring strong{font-size:28px}.score-ring span{font-size:12px}@media(max-width:360px){.score-ring{width:74px}.protection{gap:10px;padding-inline:12px}}
+.plan-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0 16px}
+.plan-choice select{font:inherit;width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.pause-here{padding:10px 12px;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:6px;margin:12px 0}
+.outcome{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.outcome select{width:100%;max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--surface);padding:10px;border:1px solid var(--line);border-radius:7px}
+.outcome label{display:block;margin-bottom:8px}
+.outcome p{margin:8px 0}
+.progress-note{font-size:14px;line-height:1.55;color:var(--accent)}
+.step .meta{white-space:normal}
+.slide-note{margin-top:12px}
+.slide-note summary{font-size:14px}
 </style>
 </head>
 <body>
@@ -289,7 +300,7 @@ var STEPS={
  ["Если устройство передаёте ребёнку, проверьте ограничения покупок. Для временного доступа поищите гостевой режим в настройках пользователей.",
   "Если отдельного профиля нет, закройте личные приложения и скройте текст уведомлений. Включите блокировку внутри приложения, где она есть.",
   "На совместимых Galaxy для отдельных файлов найдите «Папка Knox». Защищены только помещённые туда данные."],
- "Самостоятельно попробуйте открыть личное приложение из гостевого режима. Убедитесь, что переписка и уведомления скрыты."),
+ "Сами повторите действия человека, которому даёте устройство. Убедитесь, что из разрешённого приложения нельзя открыть почту и прочитать уведомления."),
  find:step("Проверить поиск потерянного телефона","Без доступа к сервису поиска с другого устройства телефон будет труднее найти.",
  ["Проверьте, сможете ли войти в свой аккаунт без этого телефона. На другом своём устройстве откройте сервис поиска.",
   "Найдите телефон и посмотрите, где находится блокировка. На совместимом Android в настройках найдите «Защита от кражи».",
@@ -337,7 +348,7 @@ function selected(id){
 function inn(id,indices){ return selected(id).some(function(index){ return indices.indexOf(index)>=0; }); }
 
 /* ===== Состояние ===== */
-function emptyState(){ return {ans:{},idx:0,screen:"intro",open:{},checked:{},auditId:null}; }
+function emptyState(){ return {ans:{},idx:0,screen:"intro",open:{},checked:{},paused:{},focus:"",auditId:null}; }
 var state=emptyState();
 function load(){
   try{
@@ -351,14 +362,19 @@ function load(){
     cleanup();
     Object.keys(STEPS).forEach(function(k){
       if(old.checked && old.checked[k]===true)state.checked[k]=true;
+      else if(old.paused && old.paused[k]===true)state.paused[k]=true;
     });
+    if(Object.prototype.hasOwnProperty.call(STEPS,old.focus))state.focus=old.focus;
     if(Number.isInteger(old.idx)) state.idx=old.idx;
     state.screen=old.screen==="result"&&!allAnswered()?"q":old.screen;
     if(/^CO-[A-F0-9]{16}$/.test(old.auditId)) state.auditId=old.auditId;
     if(state.screen==="result"&&!state.auditId) state.auditId=createAuditId();
   }catch(e){state=emptyState();}
 }
-function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+function save(){
+  try{localStorage.setItem(STORE,JSON.stringify(state));return true;}
+  catch(e){toast("Изменения доступны только до обновления страницы.");return false;}
+}
 function seq(){
   return Q.filter(function(q){return q.id!=="c1"||!inn("c0",[3]);});
 }
@@ -416,11 +432,11 @@ function renderIntro(){
   var c=el("div",{class:"intro"});
   c.innerHTML="<div class='k'>КИБЕРОФИС · CYBER OFFICE</div>"+
     "<h1>Проверьте свою безопасность в интернете</h1>"+
-    "<p>Узнайте за 5 минут, насколько защищены Ваш телефон, почта, пароли, мессенджеры, домашний Wi-Fi и личные данные. Получите персональные рекомендации по защите себя и близких.</p>"+
+    "<p>Узнайте, что стоит проверить в телефоне, почте, паролях, мессенджерах и домашнем Wi-Fi. Получите план с первым шагом и подсказкой, как проверить результат.</p>"+
     "<p class='small muted'>Бесплатно · До 10 вопросов · Около 5 минут</p>"+
     "<div class='notice'><svg width='26' height='30' viewBox='0 0 26 30' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2'><path d='M13 2 24 6v8q0 8-11 14Q2 22 2 14V6Z'/><path d='M13 9v7m0 2v2'/></svg>"+
     "<div><strong>Важно!</strong> Мы не запрашиваем пароли, коды доступа, данные банковских карт и другую конфиденциальную информацию.</div></div>"+
-    "<p>Для прохождения аудита достаточно ответить на простые вопросы о Вашей цифровой безопасности.</p>"+
+    "<p>Рекомендации основаны на Ваших ответах. Анкета не проверяет настройки телефона. Контакт для получения результата не нужен.</p>"+
     "<p class='small muted'>Ответы и Ваши отметки сохраняются в этом браузере. На общем устройстве после просмотра результата выберите «Очистить ответы».</p>";
   var r=el("div",{class:"intro-action"});
   r.appendChild(el("button",{class:"btn",type:"button",onclick:function(){state.screen=has&&allAnswered()?"result":"q"; if(!has) state.idx=0; if(state.screen==="result"&&!state.auditId) state.auditId=createAuditId(); save();render();window.scrollTo(0,0);}},"Узнать риски"));
@@ -431,12 +447,15 @@ function allAnswered(){ return seq().every(function(q){ return selected(q.id).le
 function lesson(id){
   var data=LESSONS[id];
   var d=el("details",{class:"lesson"});
-  d.appendChild(el("summary",null,esc(data[0])+" · 21 с"));
-  var v=el("video",{controls:"",playsinline:"",preload:"none","aria-label":data[0]+". Без звука. Текст под видео."});
+  d.appendChild(el("summary",null,"Подсказка · "+esc(data[0])));
+  var v=el("video",{controls:"",playsinline:"",preload:"none","aria-label":data[0]+". Без звука. Текст перед слайдами."});
   v.src="assets/lessons/"+id+".mp4";
-  d.addEventListener("toggle",function(){if(!d.open)v.pause();});
-  d.appendChild(v);
   d.appendChild(el("ol",null,data.slice(1).map(x=>"<li>"+esc(x)+"</li>").join("")));
+  var slides=el("details",{class:"slide-note"});
+  slides.appendChild(el("summary",null,"Тот же текст на слайдах · 21 с"));
+  slides.appendChild(v);
+  d.appendChild(slides);
+  [slides,d].forEach(part=>part.addEventListener("toggle",function(){if(!part.open)v.pause();}));
   return d;
 }
 
@@ -468,8 +487,12 @@ function renderQ(){
     }
     var b=el("button",{id:id,class:q.single?"opt":"opt multi",type:"button","aria-pressed":String(current.includes(i))},"<span class='mark' aria-hidden='true'></span><span>"+esc(label)+"</span>");
     b.addEventListener("click",function(){
+      if(q.single && inn(q.id,[i]))return;
       choose(q,i);
-      state.open={}; state.checked={}; state.auditId=null;
+      state.open={}; state.auditId=null;
+      // Preserve unrelated checks. A device change invalidates device-dependent checks.
+      var stale=q.id==="a0"?["pwd","tg","find","c1","publicNet","mail"]:q.id==="c0"?["c1"]:[q.id];
+      stale.forEach(function(k){delete state.checked[k];delete state.paused[k];});
       cleanup(); save(); renderQ_refresh();
       document.getElementById(id).focus();
     });
@@ -526,10 +549,11 @@ var LABEL={gap:"Обратите внимание",unknown:"Не провере�
 function compute(){
   var keys=Object.keys(CHECKS);
   var plan=["gap","unknown","partial"].flatMap(level=>keys.filter(k=>status(k)===level));
+  if(plan.includes(state.focus))plan=[state.focus].concat(plan.filter(k=>k!==state.focus));
   return {plan:plan};
 }
 function explain(k){
-  if(status(k)==="unknown")return "Пока нет данных о настройке. "+STEPS[k].check;
+  if(status(k)==="unknown")return "По исходному ответу данных пока недостаточно. "+STEPS[k].why;
   if(k==="pwd" && inn(k,[0]))return "Вы отметили повторы. Начните с одного повторяющегося пароля, даже если уже используете менеджер.";
   if(k==="wifi" && inn(k,[3]))return "Вы отметили открытую сеть. Сначала уточните, как включить защиту паролем и снова подключить устройства.";
   if(k==="mail" && inn(k,[3]))return "Вы входите только по паролю. Проверьте запасной способ входа до включения дополнительного подтверждения.";
@@ -662,14 +686,41 @@ function renderFollowup(result,request){
   section.appendChild(form);
   return section;
 }
+// The check is an observation by the customer. It never recalculates risk.
+var SAFETY={
+ mail:["Если запасной вход тоже зависит от этого телефона, не выходите из почты. Сначала найдите независимый способ восстановления.",
+       "Доступ к запасному ящику ещё не гарантирует восстановление основной почты. Не запускайте сброс ради проверки."],
+ pwd:["Если Вы не знаете, как восстановить доступ к сайту или хранилищу, пока ничего не меняйте. Сохраните текущий сеанс.",
+      "Проверка одного сайта не исключает повторы на других. Проверьте остальные записи по очереди."],
+ find:["Если вход требует подтверждения только на потерянном телефоне, остановитесь. Не запускайте блокировку или стирание для проверки.",
+       "Видимость телефона сейчас не гарантирует, что после потери удастся узнать его местоположение."],
+ c1:["Если отдельного профиля нет, не передавайте устройство разблокированным. Выберите доступное ограничение для одного приложения.",
+     "Заблокированное приложение может показывать уведомления. Отдельно проверьте, что видно на экране."],
+ call:["Пока Вы не связались с близким по независимо выбранному каналу, отложите перевод.",
+       "Кодовое слово не заменяет проверку по другому каналу. Договоритесь, как поступить, если близкий не отвечает."],
+ tg:["Если Вы не уверены, что сможете войти снова, сохраните текущий сеанс и отложите смену пароля.",
+     "Список устройств показывает текущие сеансы. Отдельно проверьте, кто видит уведомления на телефоне."],
+ publicNet:["Если это единственное подключение, дождитесь другой сети, прежде чем удалять сохранённую. Важную операцию отложите.",
+            "Вы проверили одну сеть. Настройки других сохранённых сетей могут отличаться."],
+ wifi:["Если сетью управляет провайдер или владелец квартиры, ничего не меняйте. Спросите у него «Можно ли дать гостям только интернет без доступа к домашним устройствам?»",
+       "Отдельного названия сети недостаточно. Если изоляцию проверить не удалось, уточните её у того, кто управляет роутером."]
+};
+function instruction(k){
+  var st=STEPS[k];
+  var wrap=el("div",{class:"guidance"});
+  wrap.appendChild(el("p",{class:"pause-here"},"<b>Когда остановиться.</b> "+esc(SAFETY[k][0])));
+  wrap.appendChild(el("b",null,"Что сделать"));
+  wrap.appendChild(el("ol",null,instrList(k).map(x=>"<li>"+esc(x)+"</li>").join("")));
+  wrap.appendChild(el("p",{class:"chk"},"<b>Как проверить.</b> "+esc(st.check)));
+  wrap.appendChild(el("p",{class:"small"},"<b>Что ещё учесть.</b> "+esc(SAFETY[k][1])));
+  return wrap;
+}
 function instrList(k){
   var st=STEPS[k], p=platform(), items=[];
   if(platforms().length>1){ platforms().forEach(function(pt){if(st[pt]) items=items.concat(st[pt].map(function(x){return ({ios:"iPhone",samsung:"Samsung",android:"Android"}[pt]||pt)+": "+x;}));}); }
   else if(st[p]) items=items.concat(st[p]);
   else if(p==="unknown" && (st.ios||st.samsung||st.android)){
-    if(st.ios) items.push("iPhone: "+st.ios[0]);
-    if(st.samsung) items.push("Samsung и другие Android: "+st.samsung[0]);
-    else if(st.android) items.push("Android: "+st.android[0]);
+    items.push("Сначала уточните модель и версию системы в сведениях о телефоне. Вернитесь к первому вопросу через «Изменить ответы» и выберите устройство, чтобы увидеть путь по меню.");
   }
   if(st.all) items=items.concat(st.all);
   return items;
@@ -683,7 +734,7 @@ function renderResult(){
   c.appendChild(el("p",{class:"small muted"},"Номер аудита: "+esc(state.auditId)));
   c.appendChild(el("p",null,"План составлен по Вашим ответам. Настройки устройства мы не проверяли. Контакт для просмотра не нужен."));
   c.appendChild(el("p",{class:"small muted"},"Если не уверены, что сможете войти снова, остановитесь до изменения настроек. Не сообщайте никому пароли и коды."));
-  if(!R.plan.length)c.appendChild(el("p",{class:"card"},"По отмеченным ответам срочных действий не видно. Проверьте настройки по памяткам ниже."));
+  if(!R.plan.length)c.appendChild(el("p",{class:"card"},"Дополнительных шагов по Вашим ответам нет. Чтобы проверить настройки самостоятельно, откройте раздел «Мои ответы и все инструкции»."));
   var map=el("details",{class:"card map"});
   map.appendChild(el("summary",null,"Мои ответы и все инструкции"));
   Object.keys(THEMES).forEach(function(th){
@@ -699,8 +750,7 @@ function renderResult(){
       if(STEPS[q.id] && status(q.id)!=="skip"){
         var details=el("details",{class:"lesson"});
         details.appendChild(el("summary",null,esc(STEPS[q.id].title)));
-        details.appendChild(el("ol",null,instrList(q.id).map(x=>"<li>"+esc(x)+"</li>").join("")));
-        details.appendChild(el("p",null,esc(STEPS[q.id].check)));
+        details.appendChild(instruction(q.id));
         item.appendChild(details);
       }
       item.appendChild(lesson(q.id));
@@ -709,9 +759,46 @@ function renderResult(){
   });
   if(R.plan.length){
     c.appendChild(el("h2",null,"С чего начать"));
-    c.appendChild(el("p",null,"Начните с первого шага. К остальным можно вернуться позже. Если функции на устройстве нет, пропустите её."));
+    var progress=el("p",{class:"progress-note",role:"status",id:"check-progress"});
+    function updateProgress(){
+      var checked=R.plan.filter(k=>state.checked[k]).length;
+      var paused=R.plan.filter(k=>state.paused[k]).length;
+      progress.textContent="По Вашим отметкам проверено "+checked+" из "+R.plan.length+
+        ". Отложено "+paused+". Осталось без отметки "+(R.plan.length-checked-paused)+".";
+    }
+    if(R.plan.length>1){
+      var choice=el("label",{class:"plan-choice"},"Что для Вас сейчас важнее всего?");
+      var focus=el("select",{id:"choose-first"});
+      focus.appendChild(el("option",{value:""},"Оставить порядок по ответам"));
+      var goals={
+        mail:"Сохранить доступ к почте", pwd:"Проверить пароли",
+        find:"Найти телефон при потере", tg:"Защитить переписку",
+        c1:"Дать телефон, скрыв личные данные", call:"Проверить просьбу о деньгах",
+        publicNet:"Проверить Wi-Fi вне дома", wifi:"Защитить домашний Wi-Fi"
+      };
+      R.plan.forEach(k=>focus.appendChild(el("option",{value:k},esc(goals[k]))));
+      focus.value=R.plan.includes(state.focus)?state.focus:"";
+      focus.addEventListener("change",function(){
+        state.focus=focus.value;
+        save();
+        R.plan=compute().plan;
+        var list=document.getElementById("action-list");
+        R.plan.forEach(function(k,i){
+          var card=document.getElementById("action-"+k);
+          card.querySelector(".num").textContent=i+1;
+          card.querySelector(".question-scene").hidden=i!==0;
+          list.appendChild(card);
+        });
+        toast("Первый шаг · "+STEPS[R.plan[0]].title);
+      });
+      choice.appendChild(focus);
+      c.appendChild(choice);
+    }
+    updateProgress();
+    c.appendChild(progress);
+    var actionList=el("div",{id:"action-list"});
     if(helpSelection.auditId!==state.auditId) helpSelection={auditId:state.auditId,steps:new Set()};
-    c.appendChild(el("p",{class:"small muted"},"Если нужна помощь специалиста, отметьте нужные шаги слева. В конце списка можно открыть запрос в Telegram. Размер добровольного вознаграждения определяете Вы."));
+    c.appendChild(el("p",{class:"small muted"},"Нажмите «Сделаю сам», чтобы открыть инструкцию и отметить результат. Если нужна помощь, выберите шаги и откройте запрос в Telegram под списком. Размер вознаграждения определяете Вы."));
     var helpButton=el("button",{class:"btn",type:"button"},"Помощь специалиста за донат");
     function selectedSteps(){return R.plan.filter(function(step){return helpSelection.steps.has(step);});}
     function updateHelpButton(){helpButton.disabled=!selectedSteps().length;}
@@ -720,9 +807,9 @@ function renderResult(){
     });
     R.plan.forEach(function(k,i){
       var st=STEPS[k];
-      var box=el("article",{class:"step"});
+      var box=el("article",{class:"step",id:"action-"+k});
       box.innerHTML="<div class='head'><div class='num'>"+(i+1)+"</div><div><h3>"+esc(st.title)+"</h3><div class='meta'>"+LABEL[status(k)]+" · бесплатно</div><div>"+esc(explain(k))+"</div></div></div>";
-      if(i===0){
+      {
         var first={
           pwd:"Откройте менеджер паролей и посмотрите, есть ли предупреждения о повторах.",
           mail:"Найдите в почте способ восстановления, доступный без телефона.",
@@ -733,9 +820,11 @@ function renderResult(){
           c1:"Проверьте, можно ли открыть Вашу почту, когда Вы даёте телефон для звонка.",
           publicNet:"Откройте список сохранённых сетей Wi-Fi."
         };
-        box.appendChild(el("p",{class:"question-scene"},"<b>Первый шаг. </b>"+esc(first[k])));
+        var action=el("p",{class:"question-scene"},"<b>Первый шаг. </b>"+esc(first[k]));
+        action.hidden=i!==0;
+        box.appendChild(action);
       }
-      var pick=el("input",{type:"checkbox","aria-label":"Выбрать помощь: "+st.title});
+      var pick=el("input",{type:"checkbox","aria-label":"Нужна помощь с этим шагом. "+st.title});
       pick.checked=helpSelection.steps.has(k);
       pick.addEventListener("change",function(){
         if(pick.checked) helpSelection.steps.add(k);
@@ -744,7 +833,7 @@ function renderResult(){
       });
       var pickLabel=el("label",{class:"help-select"});
       pickLabel.appendChild(pick);
-      box.querySelector(".head").prepend(pickLabel);
+      pickLabel.appendChild(document.createTextNode("Нужна помощь с этим шагом"));
       var acts=el("div",{class:"acts"});
       var localId = "instruction-" + k;
         var bS = el("button",{id:"self-"+k,class:"btn secondary",type:"button","aria-controls":localId,"aria-expanded":String(Boolean(state.open[k]))},state.open[k]?"Скрыть инструкцию":"Сделаю сам");
@@ -762,22 +851,38 @@ function renderResult(){
 
         var ins=el("div",{class:"instr",id:localId});
         ins.hidden=!state.open[k];
-        ins.innerHTML="<b>Как сделать</b><ol>"+instrList(k).map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol><p class='chk'><b>Как проверить:</b> "+esc(st.check)+"</p>";
-        var done=el("input",{type:"checkbox"});
-        done.checked=Boolean(state.checked[k]);
-        var confirmed=el("label",{class:"contact-choice"});
-        confirmed.appendChild(done);
-        confirmed.appendChild(el("span",null,"Я самостоятельно проверил результат"));
-        done.addEventListener("change",function(){
-          state.checked[k]=done.checked;
-          save();
-          toast(done.checked?"Ваша отметка сохранена в браузере":"Отметка снята");
+        ins.appendChild(instruction(k));
+        var outcome=el("div",{class:"outcome"});
+        outcome.appendChild(el("label",{for:"check-"+k},"Что удалось проверить?"));
+        var result=el("select",{id:"check-"+k});
+        [["unknown","Ещё не проверено"],["ok","Проверка прошла успешно"],["paused","Пока не получилось"]].forEach(function(pair){
+          result.appendChild(el("option",{value:pair[0]},pair[1]));
         });
-        ins.appendChild(confirmed);
+        result.value=state.checked[k]?"ok":state.paused[k]?"paused":"unknown";
+        var feedback=el("p",{class:"small",role:"status"});
+        var meta=box.querySelector(".meta");
+        function showResult(){
+          var paused=result.value==="paused", ok=result.value==="ok";
+          meta.textContent=(ok?"Вы проверили":paused?"Отложено":LABEL[status(k)])+" · бесплатно";
+          feedback.textContent=paused?"Оставьте настройки как есть. Если нужна помощь, укажите, на каком шаге остановились. Пароли и коды сообщать не нужно.":ok?"Это Ваша отметка о проверке одного действия. Исходный ответ в анкете остался прежним.":"Можно вернуться к этому действию позже.";
+        }
+        result.addEventListener("change",function(){
+          state.checked[k]=result.value==="ok";
+          state.paused[k]=result.value==="paused";
+          showResult();
+          updateProgress();
+          if(save())toast("Отметка сохранена в браузере");
+        });
+        showResult();
+        outcome.appendChild(result);
+        outcome.appendChild(feedback);
+        ins.appendChild(outcome);
         ins.appendChild(lesson(k));
         box.appendChild(ins);
-      c.appendChild(box);
+      box.appendChild(pickLabel);
+      actionList.appendChild(box);
     });
+    c.appendChild(actionList);
     updateHelpButton();
     c.appendChild(helpButton);
   }
@@ -802,10 +907,10 @@ function renderResult(){
   var topics=["Смартфоны, компьютеры и планшеты","Пароли, почту и важные аккаунты","Банки, карты и платежи","Криптовалюту и цифровые активы","Социальные сети и публичность","Семью, детей и близких","Помощников и персонал","Домашний Wi-Fi и умный дом","Бизнес и рабочие аккаунты","Безопасность в поездках","Документы и резервные копии"];
   deep.innerHTML="<div class='k'>Следующий уровень защиты</div><h2>ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ПАСПОРТ БЕЗОПАСНОСТИ</h2>"+
     "<p>Экспресс-аудит помог Вам обратить внимание на наиболее распространённые цифровые риски. Но цифровая жизнь каждого человека уникальна.</p>"+
-    "<p>Наш специалист индивидуально изучит Вашу цифровую среду, выявит скрытые риски и предложит решения с учётом Вашего образа жизни, интересов, семьи и деятельности.</p>"+
+    "<p>Наш специалист индивидуально изучит Вашу цифровую среду, поможет найти возможные риски и предложит решения с учётом Вашего образа жизни, интересов, семьи и деятельности.</p>"+
     "<h3>Что мы анализируем</h3><ul>"+topics.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul>"+
     "<h3>Что Вы получите</h3><p>Ваш персональный цифровой паспорт безопасности: карту индивидуальных рисков, их взаимосвязей и возможных последствий, а также подробный план защиты именно для Вас и Ваших близких.</p>"+
-    "<p>Мы поможем не только выявить риски, но и найти наиболее эффективные решения.</p>";
+    "<p>Вместе определим, что стоит изменить в первую очередь и как убедиться, что это помогло.</p>";
   var passportRequest={passport:true};
   var passportForm=renderFollowup(null,passportRequest);
   passportForm.hidden=true;

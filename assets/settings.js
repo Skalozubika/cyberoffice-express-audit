@@ -16,7 +16,7 @@ function render() {
     const id = check.dataset.done;
     const status = document.querySelector('[data-status="' + id + '"]');
     check.checked = done[id] === true;
-    status.textContent = check.checked ? 'Выполнено' : 'Не отмечено';
+    status.textContent = check.checked ? 'Вы проверили' : 'Не отмечено';
     status.classList.toggle('ok', check.checked);
     count += Number(check.checked);
   }
